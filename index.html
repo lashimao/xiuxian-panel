@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>问道台 · 修仙面板</title>
+<style>
+  /* ==========================================================
+     问道台 v5 · 金阙墨谱
+     宣纸浅色 · 水墨山水 · 朱砂印 · 泥金
+     ========================================================== */
+  :root{
+    --paper:    #f1e9d7;
+    --paper-hi: #f9f3e4;
+    --paper-dk: #e5dbc3;
+    --paper-edge: #d8ccae;
+
+    --ink:   #26211a;
+    --ink-2: #4c4539;
+    --ink-3: #877e6c;
+    --ink-line: rgba(38,33,26,0.14);
+    --ink-line-soft: rgba(38,33,26,0.08);
+
+    --cinnabar:    #b03a27;
+    --cinnabar-dk: #8a281a;
+    --cinnabar-soft: rgba(176,58,39,0.10);
+
+    --gold:    #9a7420;
+    --gold-hi: #c2932c;
+    --gold-soft: rgba(154,116,32,0.12);
+
+    --indigo:  #375a6e;
+    --indigo-soft: rgba(55,90,110,0.10);
+
+    --jade:    #3f6f4e;
+
+    --font-kai: "Kaiti SC","STKaiti","KaiTi","Noto Serif CJK SC",serif;
+    --font-song: "Songti SC","STSong","SimSun","Noto Serif CJK SC","Noto Serif SC",serif;
+    --font-num: "Palatino","Palatino Linotype","Georgia","Songti SC",serif;
+
+    --shadow-card: 0 1px 2px rgba(58,48,32,0.06), 0 8px 28px -12px rgba(58,48,32,0.22);
+    --shadow-pop:  0 4px 10px rgba(58,48,32,0.10), 0 24px 60px -18px rgba(58,48,32,0.38);
+  }
+  * { box-sizing: border-box; }
+  html { scrollbar-width: thin; scrollbar-color: #b7a884 transparent; }
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background-color: rgba(154,116,32,0.4);
+    border-radius: 8px; border: 2px solid transparent; background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgba(154,116,32,0.65); background-clip: padding-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background:
+      radial-gradient(ellipse 900px 480px at 85% -8%, rgba(194,147,44,0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 760px 420px at 0% 30%, rgba(55,90,110,0.06) 0%, transparent 62%),
+      linear-gradient(180deg, var(--paper) 0%, #ece2cc 100%);
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-song);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    position: relative;
+  }
+  /* 宣纸纤维 */
+  body::before {
+    content: "";
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    opacity: 0.5; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.90 0 0 0 0 0.83 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  }
+  ::selection { background: rgba(176,58,39,0.18); }
+  a { color: var(--indigo); }
+
+  .wrap { max-width: 640px; margin: 0 auto; padding: 18px 16px 72px; position: relative; z-index: 1; }
+  @media (min-width: 1024px) {
+    .wrap { max-width: 1240px; padding: 34px 40px 90px; }
+  }
+
+  /* ============ 通用 · 印章 ============ */
+  .seal {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--cinnabar);
+    color: #f7ecdc;
+    font-family: var(--font-kai);
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1.5px rgba(247,236,220,0.28), inset 0 0 8px rgba(80,10,0,0.35);
+    text-shadow: 0 0 1px rgba(80,10,0,0.4);
+    user-select: none;
+  }
+  .seal-mini {
+    width: 22px; height: 22px; font-size: 13px; flex: none;
+    transform: rotate(-2deg);
+  }
+  .seal-square {
+    width: 44px; height: 44px; font-size: 15px; line-height: 1.15;
+    letter-spacing: 1px; padding: 3px; text-align: center;
+    transform: rotate(2deg);
+  }
+
+  .k-label {
+    font-size: 11px; letter-spacing: 4px; color: var(--ink-3);
+    font-family: var(--font-song);
+  }
+
+  /* ============ 入场动效 ============ */
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s cubic-bezier(.2,.7,.2,1), transform .6s cubic-bezier(.2,.7,.2,1); }
+  .reveal.reveal-in { opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+
+  .val-pulse { animation: valPulse .7s ease; }
+  @keyframes valPulse {
+    0% { transform: scale(1); } 30% { transform: scale(1.07); } 100% { transform: scale(1); }
+  }
+
+  /* ==========================================================
+     仙门 · 画卷入口
+     ========================================================== */
+  #gateScreen {
+    min-height: 100vh; min-height: 100svh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0; padding: 28px 20px; position: relative; z-index: 1;
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  #gateScreen.gate-open { opacity: 0; transform: scale(1.03); pointer-events: none; }
+
+  .gate-frame {
+    display: flex; flex-direction: column; align-items: center;
+    position: relative;
+  }
+  .gate-mount { width: min(430px, 86vw); opacity: 0.9; margin-bottom: -8px; }
+
+  .gate-title-row { display: flex; align-items: flex-start; gap: 22px; margin: 8px 0 4px; }
+  .gate-title {
+    writing-mode: vertical-rl; text-orientation: upright;
+    font-family: var(--font-kai);
+    font-size: clamp(52px, 13vw, 76px); font-weight: 700;
+    letter-spacing: 18px; color: var(--ink);
+    margin: 0; line-height: 1;
+  }
+  .gate-side { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 8px; }
+  .gate-side .seal-square { width: 52px; height: 52px; font-size: 17px; }
+  .gate-side-cap {
+    writing-mode: vertical-rl; text-orientation: upright;
+    font-size: 12px; letter-spacing: 7px; color: var(--ink-3);
+  }
+  .gate-sub {
+    font-size: 12px; letter-spacing: 8px; color: var(--ink-3);
+    margin: 22px 0 40px; padding-left: 8px;
+  }
+
+  /* 拉卷轴解锁 */
+  .gate-track {
+    position: relative; width: min(340px, 82vw); height: 58px;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 34px, var(--ink-line-soft) 34px 35px),
+      linear-gradient(180deg, var(--paper-hi), var(--paper-dk));
+    border: 1px solid var(--paper-edge);
+    border-radius: 6px;
+    box-shadow: inset 0 2px 6px rgba(58,48,32,0.12);
+    touch-action: none;
+  }
+  .gate-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+    border-radius: 6px 0 0 6px; overflow: hidden;
+    background:
+      radial-gradient(ellipse 90px 34px at 30% 108%, rgba(55,90,110,0.35) 0%, transparent 70%),
+      radial-gradient(ellipse 130px 40px at 75% 118%, rgba(55,90,110,0.28) 0%, transparent 70%),
+      radial-gradient(ellipse 60px 22px at 55% 100%, rgba(38,33,26,0.30) 0%, transparent 72%),
+      linear-gradient(180deg, #efe6cf, #e3d7ba);
+  }
+  .gate-track-label {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; letter-spacing: 4px; color: var(--ink-3);
+    padding-left: 44px; transition: opacity .25s ease; pointer-events: none;
+  }
+  .gate-handle {
+    position: absolute; left: 3px; top: 3px; bottom: 3px; width: 46px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, #5c4632, #3d2d1e 55%, #2c1f13);
+    color: #d8c294;
+    border-radius: 5px; cursor: grab;
+    box-shadow: 0 2px 6px rgba(40,28,12,0.4), inset 0 1px 0 rgba(216,194,148,0.25);
+    font-size: 18px; user-select: none;
+  }
+  .gate-handle::before, .gate-handle::after {
+    content: ""; position: absolute; left: 6px; right: 6px; height: 1px;
+    background: rgba(216,194,148,0.28);
+  }
+  .gate-handle::before { top: 8px; }
+  .gate-handle::after { bottom: 8px; }
+  .gate-result { margin-top: 22px; height: 22px; font-family: var(--font-kai); font-size: 15px; letter-spacing: 6px; }
+  .gate-result.enter { color: var(--gold); }
+  .gate-result.deny { color: var(--cinnabar); }
+
+  /* ==========================================================
+     dashboard shell
+     ========================================================== */
+  .masthead {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 14px; margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--ink);
+    position: relative;
+  }
+  .masthead::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 1px;
+    background: var(--ink-line);
+  }
+  .mast-title {
+    font-family: var(--font-kai); font-weight: 700;
+    font-size: 34px; letter-spacing: 8px; line-height: 1;
+  }
+  .mast-sub { font-size: 11px; letter-spacing: 3px; color: var(--ink-3); margin-top: 7px; }
+  .mast-right { display: flex; align-items: center; gap: 12px; padding-bottom: 2px; }
+  .mast-date { font-size: 11px; color: var(--ink-3); letter-spacing: 1px; white-space: nowrap; }
+  @media (max-width: 520px) { .mast-date { display: none; } }
+
+  .two-col { display: block; }
+  @media (min-width: 1024px) {
+    .two-col { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 22px; align-items: start; }
+    .col-main, .col-side { min-width: 0; }
+    .col-side { position: sticky; top: 24px; }
+  }
+
+  /* ============ 按钮 ============ */
+  .btn {
+    font-family: var(--font-song);
+    background: var(--ink); color: var(--paper-hi);
+    border: 1px solid var(--ink);
+    padding: 9px 20px; font-size: 13px; letter-spacing: 2px;
+    border-radius: 4px; cursor: pointer;
+    transition: background .18s ease, transform .12s ease;
+  }
+  .btn:hover { background: #3a332a; }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--cinnabar); border-color: var(--cinnabar); }
+  .btn.primary:hover { background: var(--cinnabar-dk); }
+  .btn.secondary { background: transparent; color: var(--ink-2); border-color: var(--ink-line); }
+  .btn.secondary:hover { background: rgba(38,33,26,0.05); }
+  .btn.danger { background: transparent; color: var(--cinnabar); border-color: rgba(176,58,39,0.4); }
+  .btn.danger:hover { background: var(--cinnabar-soft); }
+  .copy-chip {
+    float: right; margin-top: -2px;
+    font-family: var(--font-kai); font-size: 12px; letter-spacing: 1px;
+    width: 26px; height: 26px; line-height: 1;
+    color: var(--ink-3); background: transparent;
+    border: 1px solid var(--ink-line); border-radius: 4px;
+    cursor: pointer; transition: all .15s ease;
+  }
+  .copy-chip:hover { color: var(--cinnabar); border-color: var(--cinnabar); background: var(--cinnabar-soft); }
+  .btn.gold { background: var(--gold); border-color: var(--gold); }
+  .btn.gold:hover { background: var(--gold-hi); }
+  .btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+  .btn.small { padding: 6px 13px; font-size: 12px; }
+  .btn.ghost { background: transparent; color: var(--ink-3); border-color: var(--ink-line); }
+  .btn.ghost:hover { color: var(--ink); border-color: var(--ink-2); background: transparent; }
+
+  /* ==========================================================
+     境界卷 · hero
+     ========================================================== */
+  .hero {
+    position: relative;
+    background: linear-gradient(180deg, var(--paper-hi) 0%, #f4ecda 100%);
+    border: 1px solid var(--paper-edge);
+    border-radius: 8px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .hero-mount { display: block; width: 100%; height: 96px; }
+  @media (min-width: 1024px) { .hero-mount { height: 118px; } }
+
+  .hero-body {
+    display: flex; align-items: stretch; justify-content: space-between;
+    gap: 12px; padding: 4px 20px 8px;
+  }
+  .hero-left { padding-top: 6px; min-width: 0; }
+  .realm-name {
+    font-family: var(--font-kai); font-weight: 700;
+    font-size: clamp(40px, 9vw, 56px); line-height: 1.12;
+    letter-spacing: 6px; margin: 6px 0 2px;
+    color: var(--ink);
+  }
+  .realm-gap {
+    display: inline-block;
+    font-size: 12.5px; color: var(--gold);
+    letter-spacing: 1px;
+    border-bottom: 1px dashed rgba(154,116,32,0.45);
+    padding-bottom: 2px;
+  }
+
+  /* 境界里程 */
+  .hero-ladder-row { padding: 2px 22px 18px; }
+  .realm-ladder { display: flex; align-items: flex-start; gap: 0; }
+  .rl-step { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; flex: 1; }
+  .rl-step::before {
+    content: ""; position: absolute; top: 4px; left: -50%; width: 100%; height: 1px;
+    background: var(--ink-line);
+  }
+  .rl-step:first-child::before { display: none; }
+  .rl-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--paper); border: 1.5px solid var(--ink-3);
+    position: relative; z-index: 1;
+  }
+  .rl-step.on .rl-dot { background: var(--gold); border-color: var(--gold); }
+  .rl-step.cur .rl-dot {
+    background: var(--cinnabar); border-color: var(--cinnabar);
+    box-shadow: 0 0 0 3px var(--cinnabar-soft);
+  }
+  .rl-lab { font-size: 10px; letter-spacing: 1px; color: var(--ink-3); white-space: nowrap; }
+  .rl-step.on .rl-lab { color: var(--gold); }
+  .rl-step.cur .rl-lab { color: var(--cinnabar); font-weight: 700; }
+
+  /* 丹田 · 圆相 */
+  .enso-wrap { position: relative; width: 168px; height: 168px; flex: none; align-self: center; }
+  @media (max-width: 400px) { .enso-wrap { width: 148px; height: 148px; } }
+  .enso-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .enso-track { fill: none; stroke: var(--ink-line); stroke-width: 3; }
+  .enso-ghost { fill: none; stroke: var(--ink-line-soft); stroke-width: 11; }
+  .enso-arc {
+    fill: none; stroke: url(#ensoGrad); stroke-width: 7; stroke-linecap: round;
+    transition: stroke-dashoffset 1.1s cubic-bezier(.3,.8,.3,1);
+    filter: drop-shadow(0 1px 1.5px rgba(154,116,32,0.35));
+  }
+  .enso-arc.breathing { animation: ensoBreath 3.2s ease-in-out infinite; }
+  @keyframes ensoBreath {
+    0%,100% { stroke-width: 7; } 50% { stroke-width: 9; }
+  }
+  .enso-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; gap: 3px;
+  }
+  .enso-cash {
+    font-family: var(--font-num); font-size: 27px; font-weight: 700;
+    letter-spacing: 0.5px; color: var(--ink); font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 400px) { .enso-cash { font-size: 23px; } }
+  .enso-caption { font-size: 10px; letter-spacing: 3px; color: var(--ink-3); }
+
+  /* hero 底部三格 */
+  .hero-stats {
+    display: grid; grid-template-columns: auto 1fr auto;
+    gap: 0; border-top: 1px solid var(--ink-line);
+    background: rgba(38,33,26,0.02);
+  }
+  .hstat { padding: 13px 16px; min-width: 0; }
+  .hstat + .hstat { border-left: 1px solid var(--ink-line-soft); }
+  .hstat .hk { font-size: 10.5px; letter-spacing: 2.5px; color: var(--ink-3); margin-bottom: 6px; white-space: nowrap; }
+  .hstat .hv { font-family: var(--font-num); font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .hstat.doom .hv { color: var(--cinnabar); display: flex; align-items: baseline; gap: 4px; }
+  .hstat.doom .hv small { font-size: 11px; font-family: var(--font-song); color: var(--ink-3); font-weight: 400; }
+  .hstat.doom.lv3 .hv { animation: doomThrob 1.6s ease-in-out infinite; }
+  @keyframes doomThrob { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+  .hstat.earned .hv { font-size: 16px; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hstat.earned .hv small { font-size: 11px; color: var(--ink-3); font-family: var(--font-song); font-weight: 400; }
+  .earn-bar {
+    margin-top: 8px; height: 5px; border-radius: 3px;
+    background: var(--paper-dk);
+    box-shadow: inset 0 1px 2px rgba(58,48,32,0.15);
+    overflow: hidden;
+  }
+  .earn-bar i {
+    display: block; height: 100%; width: 0;
+    background: linear-gradient(90deg, var(--gold), var(--gold-hi));
+    border-radius: 3px;
+    transition: width 1.1s cubic-bezier(.3,.8,.3,1);
+  }
+
+  .hstat.streak .hv { color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .flame { width: 14px; height: 18px; flex: none; }
+  .flame path { fill: var(--ink-3); }
+  .hstat.streak.f2 .flame path { fill: var(--gold-hi); }
+  .hstat.streak.f3 .flame path { fill: var(--cinnabar); }
+  .hstat.streak.f3 .flame { animation: flameFlick 1.1s ease-in-out infinite; transform-origin: 50% 90%; }
+  @keyframes flameFlick { 0%,100% { transform: scale(1); } 50% { transform: scale(1.14) rotate(-2deg); } }
+
+  /* ==========================================================
+     通用面板
+     ========================================================== */
+  .panel {
+    background: var(--paper-hi);
+    border: 1px solid var(--paper-edge);
+    border-radius: 8px;
+    box-shadow: var(--shadow-card);
+    padding: 16px 18px 18px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .panel-head {
+    display: flex; align-items: center; gap: 9px;
+    margin: 0 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--ink-line-soft);
+  }
+  .panel-head h2 {
+    font-family: var(--font-kai); font-size: 17px; font-weight: 700;
+    letter-spacing: 3px; margin: 0; flex: 1; min-width: 0;
+  }
+  .panel-head .ph-extra { font-size: 11px; color: var(--ink-3); letter-spacing: 1px; }
+
+  /* ==========================================================
+     悬赏布告榜 · 木榜挂纸
+     ========================================================== */
+  .board {
+    position: relative;
+    border-radius: 8px;
+    padding: 14px 12px 16px;
+    background:
+      repeating-linear-gradient(93deg,
+        rgba(62,42,24,0) 0px, rgba(62,42,24,0.05) 3px, rgba(62,42,24,0) 7px,
+        rgba(30,18,8,0.06) 11px, rgba(62,42,24,0) 14px),
+      linear-gradient(178deg, #6d4a2c 0%, #5c3d22 48%, #4e321b 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255,225,180,0.10),
+      inset 0 2px 14px rgba(20,10,2,0.45),
+      0 3px 12px -4px rgba(40,24,8,0.5);
+  }
+  /* 榜框铆钉 */
+  .board::before, .board::after {
+    content: ""; position: absolute; top: 8px; width: 8px; height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #e8c98a 0%, #8a6428 45%, #3c2810 100%);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+  .board::before { left: 10px; }
+  .board::after { right: 10px; }
+
+  .board-label {
+    display: flex; align-items: baseline; gap: 8px;
+    margin: 2px 4px 8px;
+  }
+  .board-label + .board-scroll { margin-top: 0; }
+  .board-label .bl-t {
+    font-family: var(--font-kai); font-size: 13px; letter-spacing: 4px;
+    color: #e9d5ae; text-shadow: 0 1px 2px rgba(20,10,0,0.6);
+  }
+  .board-label .bl-s { font-size: 10.5px; letter-spacing: 1px; color: rgba(233,213,174,0.55); }
+  .board-gap { height: 12px; }
+
+  .board-scroll {
+    display: flex; align-items: flex-start; gap: 10px;
+    overflow-x: auto; padding: 8px 4px 12px;
+    scrollbar-width: thin;
+  }
+
+  /* 单张悬赏纸：竖挂 */
+  .notice {
+    flex: none;
+    width: 104px; min-height: 236px;
+    position: relative;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px 8px 10px;
+    background:
+      radial-gradient(ellipse 90px 40px at 50% 0%, rgba(58,42,20,0.06) 0%, transparent 70%),
+      linear-gradient(184deg, #faf4e5 0%, #f3ead4 72%, #ecdfc4 100%);
+    border: 1px solid #d5c5a0;
+    border-radius: 2px 2px 4px 4px;
+    box-shadow: 0 4px 10px -3px rgba(30,18,6,0.5);
+    cursor: pointer;
+    transition: transform .22s cubic-bezier(.2,.7,.3,1.2), box-shadow .22s ease;
+    transform: rotate(-0.8deg);
+    transform-origin: 50% 0%;
+  }
+  .board-scroll .notice:nth-child(2n) { transform: rotate(0.9deg); }
+  .board-scroll .notice:nth-child(3n) { transform: rotate(-0.3deg); }
+  .notice:hover {
+    transform: rotate(0deg) translateY(-5px);
+    box-shadow: 0 10px 20px -6px rgba(30,18,6,0.55);
+    z-index: 2;
+  }
+  /* 挂钉 */
+  .notice .pin {
+    position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+    width: 9px; height: 9px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #d9564a 0%, var(--cinnabar) 55%, #6e1c10 100%);
+    box-shadow: 0 1px 3px rgba(40,10,0,0.55);
+  }
+  .notice .n-kind {
+    font-family: var(--font-kai); font-size: 10px; letter-spacing: 3px;
+    padding: 2px 8px 3px; border-radius: 3px; margin-bottom: 8px;
+    color: #f7ecdc; white-space: nowrap;
+  }
+  .notice .n-kind.today  { background: var(--cinnabar); }
+  .notice .n-kind.main   { background: var(--gold); }
+  .notice .n-kind.urgent { background: #a3502e; }
+  .notice .n-kind.side   { background: var(--indigo); }
+  .notice .n-kind.daily  { background: var(--jade); }
+  .notice .n-kind.cycle  { background: var(--ink-2); }
+  .notice .n-title {
+    flex: 1;
+    writing-mode: vertical-rl; text-orientation: upright;
+    font-family: var(--font-kai); font-size: 15.5px; font-weight: 700;
+    letter-spacing: 3px; line-height: 1.5;
+    max-height: 158px; overflow: hidden;
+    color: var(--ink);
+  }
+  .notice .n-foot {
+    margin-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 10px; color: var(--ink-3); letter-spacing: 0.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .notice .n-foot .fr-d { color: var(--indigo); }
+  .notice .n-foot .fr-m { color: var(--gold); }
+  .notice .n-foot .fr-dl { color: var(--ink-3); }
+  .notice .n-foot .fr-dl.hot { color: var(--cinnabar); font-weight: 700; }
+
+  /* 今日必做：大红边悬赏 */
+  .notice.n-today {
+    width: 122px; min-height: 258px;
+    border: 1.5px solid var(--cinnabar);
+    box-shadow: 0 0 0 3px rgba(176,58,39,0.12), 0 5px 14px -4px rgba(90,20,6,0.55);
+  }
+  .notice.n-today::before {
+    content: ""; position: absolute; inset: 4px;
+    border: 1px solid rgba(176,58,39,0.35); border-radius: 2px;
+    pointer-events: none;
+  }
+  .notice.n-today .n-title { font-size: 17px; max-height: 172px; }
+
+  /* 状态：功成 / 封存 */
+  .notice.n-done { filter: saturate(0.55); opacity: 0.82; }
+  .notice.n-done .n-title { color: var(--ink-3); }
+  .notice.n-locked { filter: grayscale(0.7); opacity: 0.6; }
+  .n-stamp {
+    position: absolute; left: 50%; top: 46%;
+    transform: translate(-50%,-50%) rotate(-16deg);
+    border: 2.5px solid var(--cinnabar); color: var(--cinnabar);
+    font-family: var(--font-kai); font-size: 20px; font-weight: 700;
+    letter-spacing: 4px; padding: 5px 8px 5px 12px; border-radius: 6px;
+    opacity: 0.8; pointer-events: none;
+    background: rgba(249,243,228,0.55);
+    text-shadow: 0 0 1px rgba(176,58,39,0.4);
+  }
+  .n-stamp.seal-lock { font-size: 16px; letter-spacing: 2px; padding-left: 10px; }
+
+  /* 焚榜炉：撕掉的悬赏纸飞进来烧掉 */
+  .brazier {
+    position: absolute; right: 14px; bottom: 10px;
+    width: 46px; height: 46px; z-index: 3;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-kai); font-size: 19px; color: #e9d5ae;
+    border: 1.5px solid rgba(233,213,174,0.35); border-radius: 6px;
+    background: rgba(30,18,8,0.45);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    pointer-events: none; user-select: none;
+  }
+  .brazier.eating {
+    transform: scale(1.22) rotate(-6deg);
+    border-color: var(--cinnabar);
+    box-shadow: 0 0 22px rgba(217,86,74,0.7), inset 0 0 14px rgba(217,86,74,0.5);
+    color: #ffd9a0;
+  }
+  .brazier .bz-cap {
+    position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%);
+    font-size: 9px; letter-spacing: 1px; color: rgba(233,213,174,0.5); white-space: nowrap;
+  }
+  /* 撕下来的纸：飞向焚榜炉 */
+  .torn-paper {
+    position: fixed; z-index: 9999; pointer-events: none;
+    border: 1px solid #d5c5a0; border-radius: 2px;
+    background: linear-gradient(184deg, #faf4e5 0%, #ecdfc4 100%);
+    box-shadow: 0 6px 16px -4px rgba(30,18,6,0.6);
+    transition: transform .62s cubic-bezier(.55,-0.25,.75,.4), opacity .62s ease;
+  }
+
+
+  /* ==========================================================
+     今日天机
+     ========================================================== */
+  .tj-jizhao {
+    display: flex; align-items: flex-start; gap: 10px;
+    border: 1px solid rgba(154,116,32,0.35);
+    background:
+      radial-gradient(ellipse 260px 90px at 0% 0%, rgba(194,147,44,0.14) 0%, transparent 60%),
+      var(--gold-soft);
+    border-radius: 6px; padding: 12px 14px; margin-bottom: 12px;
+  }
+  .tj-jizhao .seal { flex: none; margin-top: 1px; }
+  .tj-jizhao .jz-text {
+    font-family: var(--font-kai); font-size: 15.5px; font-weight: 700;
+    letter-spacing: 1.5px; line-height: 1.6; color: var(--ink);
+  }
+  .tj-body-wrap { position: relative; margin-bottom: 4px; }
+  .tj-body {
+    font-size: 12.5px; color: var(--ink-2); line-height: 1.75;
+    white-space: pre-line; letter-spacing: 0.3px;
+    max-height: 138px; overflow: hidden;
+    transition: max-height .35s ease;
+  }
+  .tj-body-wrap.open .tj-body { max-height: 3000px; }
+  .tj-fade {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 46px;
+    background: linear-gradient(180deg, rgba(249,243,228,0) 0%, var(--paper-hi) 88%);
+    pointer-events: none;
+  }
+  .tj-body-wrap.open .tj-fade { display: none; }
+  .tj-toggle {
+    display: block; margin: 2px auto 10px;
+    font-family: var(--font-kai); font-size: 12px; letter-spacing: 2px;
+    color: var(--indigo); background: none; border: none; cursor: pointer;
+    padding: 4px 12px;
+  }
+  .tj-toggle:hover { color: var(--ink); }
+
+  .advice-head {
+    display: flex; align-items: center; gap: 7px;
+    margin: 10px 0 8px; padding-top: 10px;
+    border-top: 1px dashed var(--ink-line);
+    font-family: var(--font-kai); font-size: 13.5px; letter-spacing: 3px; color: var(--ink-2);
+  }
+  .advice-item {
+    display: flex; align-items: flex-start; gap: 9px;
+    padding: 9px 10px; border: 1px solid var(--paper-edge);
+    border-radius: 6px; margin-bottom: 7px; background: var(--paper-hi);
+  }
+  .advice-item .ai-idx {
+    flex: none; width: 20px; height: 20px; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-kai); font-size: 12px;
+    color: var(--cinnabar); border: 1px solid rgba(176,58,39,0.45);
+    border-radius: 4px;
+  }
+  .advice-item .ai-main { flex: 1; min-width: 0; }
+  .advice-item .ai-title { font-size: 13px; font-weight: 700; letter-spacing: 0.3px; line-height: 1.5; }
+  .advice-item .ai-detail { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; line-height: 1.6; }
+  .advice-item .ai-tag {
+    display: inline-block; font-size: 10px; letter-spacing: 1px; color: var(--indigo);
+    border: 1px solid rgba(55,90,110,0.35); border-radius: 999px;
+    padding: 1px 7px; margin-top: 5px; background: var(--indigo-soft);
+  }
+  .btn-post {
+    flex: none; align-self: center;
+    font-family: var(--font-kai); font-size: 12px; letter-spacing: 2px;
+    color: #f7ecdc; background: var(--cinnabar); border: none; cursor: pointer;
+    padding: 6px 10px; border-radius: 4px;
+    box-shadow: inset 0 0 0 1px rgba(247,236,220,0.25);
+    transition: filter .15s ease, transform .15s ease;
+  }
+  .btn-post:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-post:disabled { background: var(--ink-3); cursor: default; transform: none; }
+
+  /* ==========================================================
+     香火 · 全网信众
+     ========================================================== */
+  .fans-hero { display: flex; align-items: baseline; gap: 10px; margin: 2px 2px 10px; }
+  .fans-total {
+    font-family: var(--font-num); font-size: 34px; font-weight: 700;
+    letter-spacing: 1px; color: var(--ink); font-variant-numeric: tabular-nums;
+  }
+  .fans-delta { font-size: 12px; letter-spacing: 0.5px; color: var(--ink-3); }
+  .fans-delta.up { color: var(--jade); }
+  .fans-delta.downv { color: var(--cinnabar); }
+  .fans-goal { font-size: 11px; color: var(--ink-3); letter-spacing: 0.5px; margin-left: auto; }
+  .fans-chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+  .fan-chip {
+    border: 1px solid var(--paper-edge); border-radius: 6px;
+    background: var(--paper-hi); padding: 7px 10px 6px;
+    display: flex; align-items: baseline; gap: 6px;
+  }
+  .fan-chip .fc-name { font-family: var(--font-kai); font-size: 11.5px; letter-spacing: 1px; color: var(--ink-2); }
+  .fan-chip .fc-val { font-family: var(--font-num); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; margin-left: auto; }
+  .fan-chip .fc-d { font-size: 10px; color: var(--ink-3); }
+  .fan-chip .fc-d.up { color: var(--jade); }
+  .fan-chip .fc-d.downv { color: var(--cinnabar); }
+  #fansSpark { width: 100%; height: 46px; display: block; }
+  .fans-cap { font-size: 10.5px; color: var(--ink-3); letter-spacing: 0.5px; margin-top: 4px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 11px; letter-spacing: 0.5px;
+    padding: 3px 9px; border-radius: 999px;
+    border: 1px solid var(--ink-line);
+    color: var(--ink-2);
+    background: rgba(38,33,26,0.03);
+    font-variant-numeric: tabular-nums;
+  }
+  .pill.reward-m { color: var(--gold); border-color: rgba(154,116,32,0.4); background: var(--gold-soft); }
+  .pill.reward-d { color: var(--indigo); border-color: rgba(55,90,110,0.4); background: var(--indigo-soft); }
+  .pill.dl { color: var(--ink-3); }
+  .pill.dl.warn { color: #986011; border-color: rgba(152,96,17,0.45); background: rgba(152,96,17,0.08); }
+  .pill.dl.hot { color: var(--cinnabar); border-color: rgba(176,58,39,0.5); background: var(--cinnabar-soft); }
+  .pill.ok { color: var(--jade); border-color: rgba(63,111,78,0.45); background: rgba(63,111,78,0.08); }
+
+  .quest-empty { font-size: 13px; color: var(--ink-3); padding: 10px 2px; letter-spacing: 1px; }
+
+  /* ==========================================================
+     图表
+     ========================================================== */
+  .chart-tabs { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .ct-tab {
+    font-family: var(--font-kai); font-size: 13.5px; letter-spacing: 2px;
+    padding: 7px 18px; border-radius: 999px;
+    border: 1px solid var(--ink-line); background: transparent;
+    color: var(--ink-3); cursor: pointer;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+  }
+  .ct-tab:hover { border-color: var(--ink-2); color: var(--ink); }
+  .ct-tab.active { background: var(--ink); color: var(--paper-hi); border-color: var(--ink); }
+  .ct-tab.active.t-gold { background: var(--gold); border-color: var(--gold); }
+  .ct-tab.active.t-indigo { background: var(--indigo); border-color: var(--indigo); }
+  .ct-tab.active.t-cinnabar { background: var(--cinnabar); border-color: var(--cinnabar); }
+  .chart-sub { font-size: 11.5px; color: var(--ink-3); letter-spacing: 1px; margin-bottom: 10px; line-height: 1.6; }
+
+  .chart-wrap { position: relative; }
+  #chart { width: 100%; height: auto; display: block; }
+  .grid-line { stroke: var(--ink-line-soft); stroke-width: 1; }
+  .axis-label { fill: var(--ink-3); font-family: var(--font-song); }
+  .today-line { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.6; }
+  .pace-line { stroke: var(--indigo); stroke-width: 1.4; stroke-dasharray: 7 5; opacity: 0.75; }
+  .doom-line { stroke: var(--cinnabar); stroke-width: 1.4; stroke-dasharray: 7 5; opacity: 0.8; }
+
+  .chart-tooltip {
+    position: absolute; display: none;
+    transform: translate(-50%, calc(-100% - 12px));
+    background: var(--ink); color: var(--paper-hi);
+    font-size: 12px; line-height: 1.5;
+    padding: 7px 11px; border-radius: 5px;
+    box-shadow: var(--shadow-pop);
+    pointer-events: none; white-space: nowrap; z-index: 5;
+    font-variant-numeric: tabular-nums;
+  }
+  .chart-tooltip.show { display: block; }
+  .chart-tooltip .tt-date { display: block; font-size: 10.5px; color: #b3ab9a; letter-spacing: 1px; }
+  .chart-tooltip .tt-note { display: block; font-size: 11px; color: #cfc7b4; max-width: 230px; white-space: normal; }
+
+  /* ==========================================================
+     每日修行录 · 签
+     ========================================================== */
+  .day-strip {
+    display: flex; gap: 7px; overflow-x: auto; padding: 4px 2px 10px;
+    scrollbar-width: thin;
+  }
+  .day-pill {
+    flex: none; width: 46px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 9px 0 7px;
+    background: var(--paper-hi);
+    border: 1px solid var(--paper-edge);
+    border-radius: 4px 4px 10px 10px;
+    cursor: pointer; user-select: none;
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  .day-pill:hover { transform: translateY(-2px); border-color: #c8b98f; box-shadow: 0 3px 8px -3px rgba(58,48,32,0.25); }
+  .day-pill .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 1.5px solid var(--ink-line);
+    background: transparent;
+  }
+  .day-pill.has-card .dot {
+    background: var(--cinnabar); border-color: var(--cinnabar);
+    box-shadow: inset 0 0 0 1.5px rgba(247,236,220,0.5);
+  }
+  .day-pill .dlabel { font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
+  .day-pill.has-card .dlabel { color: var(--ink-2); }
+  .day-pill.is-today {
+    border-color: var(--gold); border-width: 1.5px;
+    background: linear-gradient(180deg, #fbf5e3, #f6eed6);
+  }
+  .day-pill.is-today .dlabel { color: var(--gold); font-weight: 700; }
+
+  /* ==========================================================
+     流水 / 日志 条目
+     ========================================================== */
+  .hist-item {
+    padding: 11px 2px 10px;
+    border-bottom: 1px solid var(--ink-line-soft);
+  }
+  .hist-item:last-child { border-bottom: none; }
+  .hist-row { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+  .hist-date { font-size: 11px; color: var(--ink-3); letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+  .hist-amount { font-family: var(--font-num); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .hist-amount.pos { color: var(--jade); }
+  .hist-amount.neg { color: var(--cinnabar); }
+  .hist-tag {
+    font-size: 10px; letter-spacing: 1px;
+    color: var(--gold); border: 1px solid rgba(154,116,32,0.4);
+    background: var(--gold-soft);
+    padding: 1.5px 7px; border-radius: 999px;
+  }
+  .hist-tag.dx { color: var(--indigo); border-color: rgba(55,90,110,0.4); background: var(--indigo-soft); }
+  .hist-note { font-size: 12.5px; color: var(--ink-2); margin-top: 3px; line-height: 1.6; }
+  .hist-actions { display: flex; gap: 12px; margin-top: 5px; }
+  .hist-actions a {
+    font-size: 11px; letter-spacing: 1px; cursor: pointer;
+    color: var(--ink-3); text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  .hist-actions a:hover { color: var(--ink); border-bottom-color: var(--ink-3); }
+  .hist-actions a.danger-link:hover { color: var(--cinnabar); border-bottom-color: var(--cinnabar); }
+  .hist-empty { font-size: 12.5px; color: var(--ink-3); padding: 6px 2px; }
+
+  /* ==========================================================
+     modal · 玉版
+     ========================================================== */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(38,30,18,0.45);
+    backdrop-filter: blur(3px);
+    display: none; align-items: flex-end; justify-content: center;
+    padding: 0;
+  }
+  .modal-overlay.show { display: flex; }
+  @media (min-width: 640px) {
+    .modal-overlay { align-items: center; padding: 24px; }
+  }
+  .modal-box {
+    width: 100%; max-width: 460px; max-height: 86vh; overflow-y: auto;
+    background: var(--paper-hi);
+    border: 1px solid var(--paper-edge);
+    border-radius: 14px 14px 0 0;
+    box-shadow: var(--shadow-pop);
+    padding: 22px 22px 26px;
+    animation: modalUp .3s cubic-bezier(.2,.8,.3,1);
+  }
+  @media (min-width: 640px) { .modal-box { border-radius: 10px; } }
+  @keyframes modalUp { from { transform: translateY(26px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-box h3 {
+    font-family: var(--font-kai); font-size: 19px; font-weight: 700;
+    letter-spacing: 3px; margin: 0 0 4px;
+    display: flex; align-items: center; gap: 9px;
+  }
+  .modal-sub { font-size: 12px; color: var(--ink-3); letter-spacing: 2px; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+
+  .card-money-line {
+    font-size: 13px; line-height: 1.65; color: var(--gold);
+    border: 1px dashed rgba(154,116,32,0.45);
+    background: var(--gold-soft);
+    border-radius: 6px; padding: 9px 12px; margin-bottom: 14px;
+  }
+  .card-money-line.empty { color: var(--ink-3); border-color: var(--ink-line); background: rgba(38,33,26,0.03); }
+  .card-section { margin-bottom: 12px; }
+  .cs-title { font-family: var(--font-kai); font-size: 13px; letter-spacing: 2px; color: var(--cinnabar); margin-bottom: 4px; }
+  .cs-body { font-size: 13.5px; line-height: 1.75; color: var(--ink); white-space: pre-wrap; }
+  .cs-body.empty { color: var(--ink-3); }
+
+  .field-row { margin-bottom: 10px; }
+  .field-row label { display: block; font-size: 11px; letter-spacing: 2px; color: var(--ink-3); margin-bottom: 4px; }
+  .field-row input, .field-row textarea {
+    width: 100%; font-family: var(--font-song); font-size: 14px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--paper-edge);
+    border-radius: 5px; padding: 9px 11px;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .field-row textarea { min-height: 64px; resize: vertical; line-height: 1.6; }
+  .field-row input:focus, .field-row textarea:focus {
+    border-color: var(--gold); box-shadow: 0 0 0 3px rgba(154,116,32,0.12);
+  }
+  .checkbox-row { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-2); margin: 4px 0 10px; }
+  .checkbox-row input { accent-color: var(--cinnabar); width: 15px; height: 15px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 16px; }
+  .modal-actions .danger { margin-right: auto; }
+
+  /* ==========================================================
+     toast · 符咒
+     ========================================================== */
+  #toastHost {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 80; display: flex; flex-direction: column; gap: 8px; align-items: center;
+    pointer-events: none;
+  }
+  .fu-toast {
+    background: var(--ink); color: var(--paper-hi);
+    font-size: 13px; letter-spacing: 2px;
+    padding: 9px 20px; border-radius: 6px;
+    border-top: 2px solid var(--gold-hi);
+    box-shadow: var(--shadow-pop);
+    opacity: 0; transform: translateY(-8px);
+    transition: opacity .3s ease, transform .3s ease;
+  }
+  .fu-toast.show { opacity: 1; transform: translateY(0); }
+  .fu-toast.err { border-top-color: var(--cinnabar); }
+
+  /* ============ footer ============ */
+  .footer-note {
+    text-align: center; font-size: 12px; color: var(--ink-3);
+    line-height: 2; letter-spacing: 1px; margin-top: 26px;
+  }
+  .footer-note .motto {
+    font-family: var(--font-kai); letter-spacing: 3px; color: var(--ink-2);
+  }
+  .footer-seal-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; opacity: 0.85; }
+  .footer-seal-row .line { width: 64px; height: 1px; background: var(--ink-line); }
+</style>
+</head>
+<body>
+
+<!-- ==================== 仙门 · 画卷 ==================== -->
+<div id="gateScreen">
+  <div class="gate-frame">
+    <svg class="gate-mount" viewBox="0 0 430 120" fill="none" aria-hidden="true">
+      <circle cx="330" cy="34" r="17" fill="#b03a27" opacity="0.85"/>
+      <path d="M0,104 L46,62 L92,98 L138,44 L196,100 L242,72 L300,106 L352,66 L430,104" stroke="#877e6c" stroke-width="1.6" opacity="0.55" stroke-linejoin="round"/>
+      <path d="M0,112 L60,84 L118,108 L178,70 L238,110 L306,84 L368,110 L430,92" stroke="#4c4539" stroke-width="1.8" opacity="0.7" stroke-linejoin="round"/>
+      <path d="M24,116 C90,110 160,118 226,112 C300,106 366,116 418,111" stroke="#877e6c" stroke-width="1" opacity="0.4"/>
+    </svg>
+
+    <div class="gate-title-row">
+      <h1 class="gate-title">問道台</h1>
+      <div class="gate-side">
+        <div class="seal seal-square">修仙<br>面板</div>
+        <div class="gate-side-cap">修为不欺</div>
+      </div>
+    </div>
+    <div class="gate-sub">修 为 · 道 行 · 真 金 道 果</div>
+
+    <div class="gate-track" id="gateTrack">
+      <div class="gate-fill" id="gateFill"></div>
+      <div class="gate-track-label" id="gateLabel">执 轴 右 拉 · 展 卷 入 台</div>
+      <div class="gate-handle" id="gateHandle">卷</div>
+    </div>
+    <div class="gate-result" id="gateResult"></div>
+  </div>
+</div>
+
+<!-- ==================== 问道台主面板 ==================== -->
+<div class="wrap" id="dashScreen" style="display:none;">
+
+  <header class="masthead reveal">
+    <div class="mast-left">
+      <div class="mast-title">问道台</div>
+      <div class="mast-sub">修为 · 道行 · 真金道果</div>
+    </div>
+    <div class="mast-right">
+      <span class="mast-date">更新于 <span id="updatedDate"></span></span>
+      <div class="seal seal-square" title="问道台印">問道<br>之印</div>
+      <button class="btn ghost small" id="logoutBtn">退出</button>
+    </div>
+  </header>
+
+  <div class="two-col">
+    <div class="col-main">
+
+      <!-- 境界卷 -->
+      <section class="hero reveal">
+        <svg class="hero-mount" viewBox="0 0 700 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="mFar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a89d87" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#a89d87" stop-opacity="0.12"/>
+            </linearGradient>
+            <linearGradient id="mMid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6d6350" stop-opacity="0.75"/>
+              <stop offset="100%" stop-color="#6d6350" stop-opacity="0.18"/>
+            </linearGradient>
+          </defs>
+          <circle cx="588" cy="34" r="20" fill="#b03a27" opacity="0.9"/>
+          <circle cx="588" cy="34" r="29" fill="none" stroke="#b03a27" stroke-width="0.8" opacity="0.3"/>
+          <path d="M-10,120 L60,52 L118,96 L180,34 L252,102 L318,62 L392,110 L470,56 L540,100 L610,74 L710,116 L710,120 Z" fill="url(#mFar)"/>
+          <path d="M-10,120 L48,92 L128,116 L214,72 L296,118 L380,88 L462,120 L552,92 L636,118 L710,102 L710,120 Z" fill="url(#mMid)"/>
+          <path d="M20,88 C96,80 170,92 250,84 C336,75 420,88 508,80 C570,75 636,84 692,80" stroke="#877e6c" stroke-width="1" opacity="0.35" fill="none"/>
+        </svg>
+
+        <div class="hero-body">
+          <div class="hero-left">
+            <div class="k-label">当 前 境 界</div>
+            <div class="realm-name" id="realmNameV">凡人</div>
+            <span class="realm-gap" id="realmGap">—</span>
+          </div>
+
+          <div class="enso-wrap">
+            <svg viewBox="0 0 168 168">
+              <defs>
+                <linearGradient id="ensoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#c2932c"/>
+                  <stop offset="60%" stop-color="#9a7420"/>
+                  <stop offset="100%" stop-color="#7c5c14"/>
+                </linearGradient>
+              </defs>
+              <circle class="enso-ghost" cx="84" cy="84" r="72"/>
+              <circle class="enso-track" cx="84" cy="84" r="72"/>
+              <circle class="enso-arc" id="ensoArc" cx="84" cy="84" r="72" stroke-dasharray="452.4" stroke-dashoffset="452.4"/>
+            </svg>
+            <div class="enso-center">
+              <div class="enso-cash" id="dantianCash">¥0</div>
+              <div class="enso-caption">修 为 · 落 袋</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-ladder-row">
+          <div class="realm-ladder" id="realmLadder"></div>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hstat doom" id="doomBadge">
+            <div class="hk">天劫倒计时</div>
+            <div class="hv"><span id="doomDays">—</span><small>天 · 9/1</small></div>
+          </div>
+          <div class="hstat earned">
+            <div class="hk">真金道果 · 自赚累计</div>
+            <div class="hv" id="earnedNow">¥0<small> / ¥0</small></div>
+            <div class="earn-bar"><i id="earnedBar"></i></div>
+          </div>
+          <div class="hstat streak" id="streakBox">
+            <div class="hk">闭关连击</div>
+            <div class="hv">
+              <svg class="flame" viewBox="0 0 14 18" aria-hidden="true"><path d="M7 0C7.4 3 10.8 4.6 12 7.6c1.3 3.2.2 7.2-3 8.9.9-1.5.8-3.3-.3-4.5-.6 1-1.6 1.4-2.3 2.4-.8 1.1-.8 2.4-.2 3.6C2.6 17 .7 13.7 1.1 10.6 1.5 7.2 4.7 5.8 5.5 2.7 5.8 1.8 5.9.9 5.7 0c.5 0 1 0 1.3 0z"/></svg>
+              <span id="streakNow">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 悬赏布告榜 -->
+      <section class="panel reveal">
+        <div class="panel-head">
+          <span class="seal seal-mini">榜</span>
+          <h2>悬赏布告榜</h2>
+          <span class="ph-extra" id="questCount"></span>
+        </div>
+        <div class="board" id="questBoard"></div>
+      </section>
+
+      <!-- 今日天机 -->
+      <section class="panel reveal">
+        <div class="panel-head">
+          <span class="seal seal-mini">机</span>
+          <h2>今日天机</h2>
+          <span class="ph-extra" id="tianjiDate"></span>
+        </div>
+        <div id="tianjiBox"></div>
+      </section>
+
+      <!-- 修行图卷 -->
+      <section class="panel reveal">
+        <div class="panel-head">
+          <span class="seal seal-mini">图</span>
+          <h2>修行图卷</h2>
+        </div>
+        <div class="chart-tabs" id="chartTabs">
+          <button class="ct-tab t-gold active" data-mode="xiuwei">修为</button>
+          <button class="ct-tab t-indigo" data-mode="daoguo">真金道果</button>
+          <button class="ct-tab t-cinnabar" data-mode="daoxing">道行</button>
+        </div>
+        <div class="chart-sub" id="chartSub"></div>
+        <div class="chart-wrap">
+          <svg id="chart" viewBox="0 0 900 400" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="chart-tooltip" id="chartTooltip"></div>
+        </div>
+      </section>
+
+      <!-- 灵石流水 -->
+      <section class="panel reveal">
+        <div class="panel-head">
+          <span class="seal seal-mini">账</span>
+          <h2>灵石流水</h2>
+        </div>
+        <div id="moneyList"></div>
+      </section>
+
+    </div>
+
+    <div class="col-side">
+
+      <!-- 香火 · 全网信众 -->
+      <section class="panel reveal">
+        <div class="panel-head">
+          <span class="seal seal-mini">众</span>
+          <h2>香火 · 全网信众</h2>
+          <span class="ph-extra" id="fansUpdated"></span>
+        </div>
+        <div id="fansBox"></div>
+      </section>
+
+      <!-- 每日修行录 -->
+      <section class="panel reveal">
+        <div class="panel-head">
+          <span class="seal seal-mini">签</span>
+          <h2>每日修行录</h2>
+          <span class="ph-extra">点签查看</span>
+        </div>
+        <div class="day-strip" id="dayStrip"></div>
+      </section>
+
+      <!-- 道行日志 -->
+      <section class="panel reveal">
+        <div class="panel-head">
+          <span class="seal seal-mini">志</span>
+          <h2>道行日志</h2>
+        </div>
+        <div id="logList"></div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="footer-note reveal">
+    修为=落袋，道行=动作。灵石的曲线会骗人（有涨有跌），道行的曲线不会。
+    <div class="motto">修为只认落袋灵石 · 浮盈不入账</div>
+    <div class="footer-seal-row">
+      <div class="line"></div>
+      <span class="seal seal-mini" style="transform:rotate(-3deg)">誠</span>
+      <div class="line"></div>
+    </div>
+    <div style="margin-top:8px;">账由 AI 每日自动更新 · 本面板只读</div>
+  </div>
+
+</div>
+
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box" id="editModalBox"></div>
+</div>
+
+<div id="toastHost"></div>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  let DATA = null;
+  let dashboardRevealed = false;
+  let lastDantianValue = 0;
+  const RANGE_START = "2026-07-17";
+  const RANGE_END = "2026-09-01";
+  const REALM_THRESHOLDS = [0, 10000, 15000, 20000];
+
+  const gateScreen = document.getElementById("gateScreen");
+  const dashScreen = document.getElementById("dashScreen");
+
+  function todayStr() {
+    const d = new Date();
+    const tzOffset = 8 * 60; // CST
+    const utc = d.getTime() + d.getTimezoneOffset() * 60000;
+    const cst = new Date(utc + tzOffset * 60000);
+    return cst.toISOString().slice(0, 10);
+  }
+
+  function fmtMoney(v) {
+    const n = Number(v);
+    const sign = n < 0 ? "-" : "";
+    return sign + "¥" + Math.abs(Math.round(n)).toLocaleString("zh-CN");
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  async function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+    opts.credentials = "same-origin";
+    return fetch(path, opts);
+  }
+
+  // ---------- toast ----------
+  function showToast(msg, kind) {
+    const host = document.getElementById("toastHost");
+    const t = document.createElement("div");
+    t.className = "fu-toast" + (kind === "err" ? " err" : "");
+    t.textContent = msg;
+    host.appendChild(t);
+    requestAnimationFrame(() => t.classList.add("show"));
+    setTimeout(() => {
+      t.classList.remove("show");
+      setTimeout(() => t.remove(), 320);
+    }, 1900);
+  }
+
+  function pulse(el) {
+    if (!el) return;
+    el.classList.remove("val-pulse");
+    void el.offsetWidth;
+    el.classList.add("val-pulse");
+  }
+
+  function animateNumber(elm, from, to, duration, formatter) {
+    if (!elm) return;
+    const start = performance.now();
+    from = Number(from) || 0;
+    to = Number(to) || 0;
+    if (Math.abs(to - from) < 1) { elm.textContent = formatter(to); return; }
+    function step(now) {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const val = from + (to - from) * eased;
+      elm.textContent = formatter(val);
+      if (p < 1) requestAnimationFrame(step);
+      else elm.textContent = formatter(to);
+    }
+    requestAnimationFrame(step);
+  }
+
+  // ---------- 画卷 · 滑动展开 ----------
+  const gateTrack = document.getElementById("gateTrack");
+  const gateHandle = document.getElementById("gateHandle");
+  const gateFill = document.getElementById("gateFill");
+  const gateLabel = document.getElementById("gateLabel");
+  const gateResult = document.getElementById("gateResult");
+  const GATE_LABEL_TEXT = "执 轴 右 拉 · 展 卷 入 台";
+
+  let authedFlag = false;
+  let dragging = false;
+  let trackW = 0, handleW = 0, maxX = 0;
+
+  function measure() {
+    trackW = gateTrack.clientWidth;
+    handleW = gateHandle.offsetWidth + 6;
+    maxX = Math.max(0, trackW - handleW);
+  }
+
+  function setHandleX(x) {
+    x = Math.max(0, Math.min(maxX, x));
+    gateHandle.style.transform = "translateX(" + x + "px)";
+    gateFill.style.width = (x + handleW) + "px";
+    gateLabel.style.opacity = x > 20 ? "0" : "1";
+    return x;
+  }
+
+  function onOpened() {
+    gateLabel.textContent = "";
+    if (authedFlag) {
+      gateResult.textContent = "画卷已展 · 仙门已开";
+      gateResult.className = "gate-result enter";
+      gateScreen.classList.add("gate-open");
+      setTimeout(async () => {
+        await loadSummaryAndShow();
+      }, 560);
+    } else {
+      gateResult.textContent = "仙缘未至";
+      gateResult.className = "gate-result deny";
+      setTimeout(() => {
+        setHandleX(0);
+        gateLabel.textContent = GATE_LABEL_TEXT;
+        gateLabel.style.opacity = "1";
+        gateResult.textContent = "";
+        gateResult.className = "gate-result";
+      }, 1400);
+    }
+  }
+
+  function bindDrag(startEvt) {
+    startEvt.preventDefault();
+    measure();
+    dragging = true;
+    gateHandle.style.cursor = "grabbing";
+    const trackRect = gateTrack.getBoundingClientRect();
+
+    function move(e) {
+      if (!dragging) return;
+      const clientX = (e.touches ? e.touches[0].clientX : e.clientX);
+      const x = clientX - trackRect.left - handleW / 2 + 2;
+      setHandleX(x);
+    }
+    function up() {
+      if (!dragging) return;
+      dragging = false;
+      gateHandle.style.cursor = "grab";
+      document.removeEventListener("mousemove", move);
+      document.removeEventListener("mouseup", up);
+      document.removeEventListener("touchmove", move);
+      document.removeEventListener("touchend", up);
+      const cur = gateFill.style.width ? parseFloat(gateFill.style.width) - handleW : 0;
+      if (cur >= maxX * 0.9) {
+        setHandleX(maxX);
+        onOpened();
+      } else {
+        setHandleX(0);
+        gateLabel.style.opacity = "1";
+      }
+    }
+    document.addEventListener("mousemove", move);
+    document.addEventListener("mouseup", up);
+    document.addEventListener("touchmove", move, { passive: false });
+    document.addEventListener("touchend", up);
+  }
+
+  gateHandle.addEventListener("mousedown", bindDrag);
+  gateHandle.addEventListener("touchstart", bindDrag, { passive: false });
+
+  async function initGate() {
+    const res = await api("/api/whoami");
+    const j = await res.json();
+    authedFlag = !!j.authed;
+    measure();
+    setHandleX(0);
+  }
+
+  async function loadSummaryAndShow() {
+    const res = await api("/api/summary");
+    if (res.status === 401) {
+      backToGate();
+      return;
+    }
+    DATA = await res.json();
+    gateScreen.style.display = "none";
+    dashScreen.style.display = "block";
+    render();
+    revealDashboardOnce();
+  }
+
+  function revealDashboardOnce() {
+    if (dashboardRevealed) return;
+    dashboardRevealed = true;
+    const els = document.querySelectorAll("#dashScreen .reveal");
+    els.forEach((elx, i) => {
+      setTimeout(() => elx.classList.add("reveal-in"), 60 + i * 90);
+    });
+  }
+
+  function backToGate() {
+    authedFlag = false;
+    dashboardRevealed = false;
+    gateScreen.classList.remove("gate-open");
+    gateScreen.style.display = "flex";
+    dashScreen.style.display = "none";
+    setHandleX(0);
+    gateLabel.textContent = GATE_LABEL_TEXT;
+    gateLabel.style.opacity = "1";
+  }
+
+  // ---------- 静默刷新 ----------
+  const REFRESH_THROTTLE_MS = 30 * 1000;
+  const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+  let lastRefreshAt = 0;
+  let refreshInFlight = false;
+
+  async function refreshData(opts) {
+    opts = opts || {};
+    const silent = opts.silent !== false;
+    if (!dashboardRevealed) return;
+    if (refreshInFlight) return;
+    const now = Date.now();
+    if (now - lastRefreshAt < REFRESH_THROTTLE_MS) return;
+    refreshInFlight = true;
+    try {
+      const res = await api("/api/summary");
+      if (res.status === 401) {
+        backToGate();
+        return;
+      }
+      if (!res.ok) return;
+      const json = await res.json();
+      DATA = json;
+      render({ silent: silent });
+      lastRefreshAt = Date.now();
+    } catch (e) {
+      // 网络异常静默忽略
+    } finally {
+      refreshInFlight = false;
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshData({ silent: true });
+  });
+  window.addEventListener("focus", () => refreshData({ silent: true }));
+  setInterval(() => {
+    if (document.visibilityState === "visible") refreshData({ silent: true });
+  }, REFRESH_INTERVAL_MS);
+
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    await api("/api/logout", { method: "POST" });
+    location.href = "/";
+  });
+
+  // ---------- realm ----------
+  function realmOf(v) {
+    if (v >= 20000) return "练气三层";
+    if (v >= 15000) return "练气二层";
+    if (v >= 10000) return "练气一层";
+    return "凡人";
+  }
+
+  function dantianBracket(v) {
+    let lower = 0;
+    for (let i = 0; i < REALM_THRESHOLDS.length; i++) {
+      if (v >= REALM_THRESHOLDS[i]) lower = REALM_THRESHOLDS[i];
+    }
+    const idx = REALM_THRESHOLDS.indexOf(lower);
+    const upper = idx + 1 < REALM_THRESHOLDS.length ? REALM_THRESHOLDS[idx + 1] : null;
+    if (upper === null) return 100;
+    return Math.max(0, Math.min(100, ((v - lower) / (upper - lower)) * 100));
+  }
+
+  const REALM_MILESTONES = [
+    { at: 0,      label: "凡人" },
+    { at: 10000,  label: "练气一" },
+    { at: 15000,  label: "练气二" },
+    { at: 20000,  label: "练气三" },
+    { at: 100000, label: "筑基" }
+  ];
+
+  function renderRealmTicks(v) {
+    const host = document.getElementById("realmLadder");
+    if (!host) return;
+    let reached = 0;
+    REALM_MILESTONES.forEach((m, i) => { if (v >= m.at) reached = i; });
+    host.innerHTML = REALM_MILESTONES.map((m, i) => {
+      const cls = i === reached ? "cur" : (v >= m.at ? "on" : "");
+      return '<div class="rl-step ' + cls + '"><div class="rl-dot"></div><div class="rl-lab">' + m.label + '</div></div>';
+    }).join("");
+  }
+
+  function updateEnsoArc(pct) {
+    const arc = document.getElementById("ensoArc");
+    const r = 72;
+    const circumference = 2 * Math.PI * r;
+    arc.setAttribute("stroke-dasharray", circumference.toFixed(1));
+    const offset = circumference * (1 - pct / 100);
+    arc.style.strokeDashoffset = offset.toFixed(1);
+    arc.classList.toggle("breathing", pct >= 99.5);
+  }
+
+  // ---------- 任务栏 ----------
+  const KIND_LABEL = { today: "今日必做", main: "主线", urgent: "紧急", side: "支线", daily: "日常", cycle: "周期" };
+
+  function daysLeft(dl) {
+    if (!dl) return null;
+    try {
+      const d = Math.ceil((new Date(dl + "T00:00:00+08:00") - new Date(todayStr() + "T00:00:00+08:00")) / 86400000);
+      return isNaN(d) ? null : d;
+    } catch (e) { return null; }
+  }
+
+  function dlPill(dl) {
+    const d = daysLeft(dl);
+    if (d === null) return "";
+    const cls = d <= 2 ? "hot" : (d <= 7 ? "warn" : "");
+    const txt = d < 0 ? "已过期" : (d === 0 ? "今日截止" : "剩 " + d + " 天");
+    return '<span class="pill dl ' + cls + '">' + txt + '</span>';
+  }
+
+  function rewardPills(t) {
+    let s = "";
+    if (t.reward_money) s += '<span class="pill reward-m">灵石 ' + fmtMoney(t.reward_money) + '</span>';
+    if (t.reward_daoxing) s += '<span class="pill reward-d">道行 +' + t.reward_daoxing + '</span>';
+    return s;
+  }
+
+  function noticeHtml(t, isToday) {
+    const k = KIND_LABEL[t.kind] ? t.kind : "side";
+    let cls = "notice" + (isToday ? " n-today" : "");
+    if (t.status === "done") cls += " n-done";
+    if (t.status === "locked") cls += " n-locked";
+    let foot = "";
+    if (t.reward_daoxing) foot += '<span class="fr-d">道行 +' + t.reward_daoxing + '</span>';
+    if (t.reward_money) foot += '<span class="fr-m">' + fmtMoney(t.reward_money) + '</span>';
+    const d = daysLeft(t.deadline);
+    if (d !== null && t.status === "active") {
+      const hot = d <= 1 ? " hot" : "";
+      foot += '<span class="fr-dl' + hot + '">' + (d < 0 ? "已过期" : (d === 0 ? "今日截止" : "剩 " + d + " 天")) + '</span>';
+    }
+    let stamp = "";
+    if (t.status === "done") stamp = '<div class="n-stamp">功成</div>';
+    else if (t.status === "locked") stamp = '<div class="n-stamp seal-lock">封存</div>';
+    return '<div class="' + cls + '" data-task-id="' + t.id + '" role="button" tabindex="0" aria-label="' + escapeHtml(t.title) + '">' +
+      '<div class="pin"></div>' +
+      '<div class="n-kind ' + k + '">' + KIND_LABEL[k] + '</div>' +
+      '<div class="n-title">' + escapeHtml(t.title) + '</div>' +
+      (stamp || '<div class="n-foot">' + foot + '</div>') +
+    '</div>';
+  }
+
+  function renderQuests(D) {
+    const host = document.getElementById("questBoard");
+    const countEl = document.getElementById("questCount");
+    if (!host) return;
+    const all = (D.tasks || []).filter(t => t.status !== "archived");
+    if (!all.length) {
+      host.innerHTML = '<div class="quest-empty" style="color:#e9d5ae;">榜上无贴。跟系统说一声，悬赏即刻张榜。</div>';
+      if (countEl) countEl.textContent = "";
+      return;
+    }
+    const today = all.filter(t => t.kind === "today");
+    const pool = all.filter(t => t.kind !== "today");
+    const openCount = all.filter(t => t.status === "active").length;
+    if (countEl) countEl.textContent = "在办 " + openCount + " 贴";
+
+    let out = "";
+    if (today.length) {
+      out += '<div class="board-label"><span class="bl-t">今 日 榜</span><span class="bl-s">点纸揭榜 · 功成盖印</span></div>';
+      out += '<div class="board-scroll">' + today.map(t => noticeHtml(t, true)).join("") + '</div>';
+    }
+    if (pool.length) {
+      out += '<div class="board-label"><span class="bl-t">榜 下 悬 赏</span><span class="bl-s">点开细看 · 可接取上今日榜</span></div>';
+      out += '<div class="board-scroll">' + pool.map(t => noticeHtml(t, false)).join("") + '</div>';
+    }
+    out += '<div class="brazier" id="brazier">焚<span class="bz-cap">焚榜炉</span></div>';
+    host.innerHTML = out;
+    host.querySelectorAll(".notice").forEach(n => {
+      const open = () => openTaskModal(n.dataset.taskId);
+      n.addEventListener("click", open);
+      n.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+      });
+    });
+  }
+
+  async function taskAction(id, patch, msg) {
+    const r = await api("/api/task/" + id, { method: "PUT", body: JSON.stringify(patch) });
+    if (!r.ok) { showToast("未能落笔，稍后再试", "err"); return; }
+    closeModal();
+    showToast(msg);
+    await loadSummaryAndShow();
+  }
+
+  function taskText(t) {
+    let s = "【" + (KIND_LABEL[t.kind] || "悬赏") + "】" + t.title;
+    if (t.detail) s += "\n\n" + t.detail;
+    const bits = [];
+    if (t.deadline) bits.push("限期 " + t.deadline);
+    if (t.reward_daoxing) bits.push("道行 +" + t.reward_daoxing);
+    if (t.reward_money) bits.push("灵石 " + fmtMoney(t.reward_money));
+    if (bits.length) s += "\n\n（" + bits.join(" · ") + "）";
+    return s;
+  }
+
+  async function copyText(txt) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(txt);
+        return true;
+      }
+    } catch (e) { /* 落到兜底 */ }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+
+  // ---------- 焚榜炉：撕掉的纸飞进去烧掉 ----------
+  function flyToBrazier(card) {
+    const bz = document.getElementById("brazier");
+    if (!card || !bz) return;
+    const a = card.getBoundingClientRect(), b = bz.getBoundingClientRect();
+    const ghost = document.createElement("div");
+    ghost.className = "torn-paper";
+    ghost.style.left = a.left + "px";
+    ghost.style.top = a.top + "px";
+    ghost.style.width = a.width + "px";
+    ghost.style.height = a.height + "px";
+    document.body.appendChild(ghost);
+    card.style.transition = "opacity .18s ease";
+    card.style.opacity = "0";
+    const dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+    const dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+    requestAnimationFrame(() => {
+      ghost.style.transform = "translate(" + dx + "px," + dy + "px) scale(0.06) rotate(38deg)";
+      ghost.style.opacity = "0.15";
+    });
+    setTimeout(() => {
+      bz.classList.add("eating");
+      setTimeout(() => bz.classList.remove("eating"), 420);
+      ghost.remove();
+    }, 560);
+  }
+
+  // 带「反悔」的 toast
+  function showUndoToast(msg, onUndo) {
+    const host = document.getElementById("toastHost");
+    const t = document.createElement("div");
+    t.className = "fu-toast";
+    t.innerHTML = escapeHtml(msg) +
+      ' <a style="margin-left:10px;color:#ffd9a0;text-decoration:underline;cursor:pointer;">捞回</a>';
+    host.appendChild(t);
+    requestAnimationFrame(() => t.classList.add("show"));
+    let done = false;
+    t.querySelector("a").addEventListener("click", async () => {
+      if (done) return;
+      done = true;
+      t.classList.remove("show");
+      setTimeout(() => t.remove(), 300);
+      await onUndo();
+    });
+    setTimeout(() => {
+      if (done) return;
+      t.classList.remove("show");
+      setTimeout(() => t.remove(), 300);
+    }, 5200);
+  }
+
+  function openTaskModal(id) {
+    const t = (DATA.tasks || []).find(x => String(x.id) === String(id));
+    if (!t) return;
+    const k = KIND_LABEL[t.kind] ? t.kind : "side";
+    // 底部两枚：撕榜 / 功成
+    let actions = '<button class="btn danger" id="tkDel">撕 榜</button>' +
+      (t.status === "done"
+        ? '<button class="btn primary" id="tkReopen">撤销功成</button>'
+        : '<button class="btn primary" id="tkDone">功 成</button>');
+    modalBox.innerHTML =
+      '<h3><span class="seal seal-mini">' + (t.status === "done" ? "成" : "赏") + '</span>' + KIND_LABEL[k] + ' · 悬赏贴' +
+        '<button class="copy-chip" id="tkCopy" title="抄走这张榜">抄</button></h3>' +
+      '<div class="modal-sub">' + (t.deadline ? "限期 " + t.deadline : "无限期") + '</div>' +
+      '<div style="font-family:var(--font-kai);font-size:19px;font-weight:700;letter-spacing:1px;line-height:1.5;margin:6px 0 8px;">' + escapeHtml(t.title) + '</div>' +
+      (t.detail ? '<div style="font-size:13px;color:var(--ink-2);line-height:1.75;white-space:pre-line;margin-bottom:10px;">' + escapeHtml(t.detail) + '</div>' : '') +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' + rewardPills(t) + dlPill(t.deadline) +
+      '</div>' +
+      '<div class="modal-actions">' + actions + '</div>';
+    modalOverlay.classList.add("show");
+
+    const delBtn = document.getElementById("tkDel");
+    if (delBtn) delBtn.addEventListener("click", async () => {
+      // 不用 confirm（Mac 悬浮窗弹不出来），直接撕 + 飞进焚榜炉，5 秒内可反悔
+      delBtn.disabled = true;
+      const snapshot = {
+        kind: t.kind, title: t.title, detail: t.detail || "",
+        reward_money: t.reward_money || 0, reward_daoxing: t.reward_daoxing || 0,
+        deadline: t.deadline || "", status: t.status, sort: t.sort || 0,
+      };
+      const card = document.querySelector('.notice[data-task-id="' + t.id + '"]');
+      closeModal();
+      flyToBrazier(card);
+      const r = await api("/api/task/" + t.id, { method: "DELETE" });
+      if (!r.ok) { showToast("撕榜失败", "err"); await loadSummaryAndShow(); return; }
+      showUndoToast("已撕榜入炉", async () => {
+        await api("/api/task", { method: "POST", body: JSON.stringify(snapshot) });
+        showToast("已从炉中捞回");
+        await loadSummaryAndShow();
+      });
+      setTimeout(loadSummaryAndShow, 1150);   // 等飞纸+吞噬动画演完再重绘，否则动效被打断
+    });
+
+    const copyBtn = document.getElementById("tkCopy");
+    if (copyBtn) copyBtn.addEventListener("click", async () => {
+      const txt = taskText(t);
+      const ok = await copyText(txt);
+      if (ok) { showToast("已抄入怀中，可直接喂给分身"); return; }
+      // 兜底：剪贴板被拦时，直接摊开全选好的文本，⌘C 即可
+      const host = document.createElement("div");
+      host.style.cssText = "margin:10px 0 4px;";
+      host.innerHTML = '<div style="font-size:11px;color:var(--ink-3);letter-spacing:1px;margin-bottom:4px;">' +
+        '剪贴板被拦，已为你全选 —— 按 ⌘C 抄走</div>' +
+        '<textarea id="tkCopyBox" style="width:100%;height:120px;font-size:12px;line-height:1.6;' +
+        'padding:8px;border:1px solid var(--paper-edge);border-radius:4px;background:var(--paper-hi);' +
+        'color:var(--ink);font-family:var(--font-song);resize:vertical;"></textarea>';
+      const acts = modalBox.querySelector(".modal-actions");
+      if (!document.getElementById("tkCopyBox")) modalBox.insertBefore(host, acts);
+      const box = document.getElementById("tkCopyBox");
+      box.value = txt;
+      box.focus(); box.select();
+    });
+
+
+    const bind = (bid, patch, msg) => {
+      const b = document.getElementById(bid);
+      if (b) b.addEventListener("click", () => taskAction(t.id, patch, msg));
+    };
+    bind("tkReopen", { status: "active" }, "重新在办");
+    bind("tkDone", { status: "done" }, "功成，盖印");
+  }
+
+  // ---------- 今日天机 ----------
+  function renderTianji(D) {
+    const box = document.getElementById("tianjiBox");
+    const dateEl = document.getElementById("tianjiDate");
+    if (!box) return;
+    const b = D.brief;
+    if (!b) {
+      box.innerHTML = '<div class="quest-empty">天机未至。今日情报尚未推送。</div>';
+      if (dateEl) dateEl.textContent = "";
+      return;
+    }
+    if (dateEl) dateEl.textContent = b.date;
+    let out = "";
+    if (b.jizhao) {
+      out += '<div class="tj-jizhao"><span class="seal seal-mini">吉</span>' +
+        '<div class="jz-text">' + escapeHtml(b.jizhao) + '</div></div>';
+    }
+    if (b.tianji) {
+      out += '<div class="tj-body-wrap" id="tjWrap">' +
+        '<div class="tj-body">' + escapeHtml(b.tianji) + '</div>' +
+        '<div class="tj-fade"></div></div>' +
+        '<button class="tj-toggle" id="tjToggle">展开天机全文 ▾</button>';
+    }
+    const adv = Array.isArray(b.advice) ? b.advice : [];
+    if (adv.length) {
+      const IDX = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+      out += '<div class="advice-head"><span class="seal seal-mini" style="width:20px;height:20px;font-size:12px;">策</span>军师献策</div>';
+      adv.forEach((a, i) => {
+        out += '<div class="advice-item">' +
+          '<div class="ai-idx">' + (IDX[i] || (i + 1)) + '</div>' +
+          '<div class="ai-main">' +
+            '<div class="ai-title">' + escapeHtml(a.title) + '</div>' +
+            (a.detail ? '<div class="ai-detail">' + escapeHtml(a.detail) + '</div>' : '') +
+            (a.tag ? '<span class="ai-tag">' + escapeHtml(a.tag) + '</span>' : '') +
+          '</div>' +
+          '<button class="btn-post" data-adv="' + i + '">上榜</button>' +
+        '</div>';
+      });
+    }
+    box.innerHTML = out;
+    const wrap = document.getElementById("tjWrap");
+    const tog = document.getElementById("tjToggle");
+    if (wrap && tog) {
+      if (wrap.querySelector(".tj-body").scrollHeight <= 150) {
+        wrap.classList.add("open");
+        tog.style.display = "none";
+      }
+      tog.addEventListener("click", () => {
+        const open = wrap.classList.toggle("open");
+        tog.textContent = open ? "收起天机 ▴" : "展开天机全文 ▾";
+      });
+    }
+    box.querySelectorAll(".btn-post").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const a = adv[Number(btn.dataset.adv)];
+        if (!a) return;
+        btn.disabled = true;
+        btn.textContent = "…";
+        const r = await api("/api/task", {
+          method: "POST",
+          body: JSON.stringify({
+            kind: "side", title: a.title, detail: a.detail || "（军师献策转悬赏）",
+            reward_daoxing: 20,
+          })
+        });
+        if (r.ok) { showToast("已张榜"); await loadSummaryAndShow(); }
+        else { btn.disabled = false; btn.textContent = "上榜"; showToast("张榜失败", "err"); }
+      });
+    });
+  }
+
+  // ---------- 香火 · 全网信众 ----------
+  const FAN_PLATFORMS = [
+    ["x", "X"], ["bilibili", "B站"], ["douyin", "抖音"], ["xhs", "小红书"],
+  ];
+
+  function renderFans(D) {
+    const box = document.getElementById("fansBox");
+    const upd = document.getElementById("fansUpdated");
+    if (!box) return;
+    const rows = D.fans || [];
+    if (!rows.length) {
+      box.innerHTML = '<div class="quest-empty">香火未计。</div>';
+      if (upd) upd.textContent = "";
+      return;
+    }
+    const cur = rows[rows.length - 1];
+    const prev = rows.length > 1 ? rows[rows.length - 2] : null;
+    if (upd) upd.textContent = cur.date;
+    const dTotal = prev ? cur.total - prev.total : 0;
+    const dCls = dTotal > 0 ? "up" : (dTotal < 0 ? "downv" : "");
+    let out = '<div class="fans-hero">' +
+      '<span class="fans-total">' + cur.total.toLocaleString("zh-CN") + '</span>' +
+      '<span class="fans-delta ' + dCls + '">' + (prev ? ((dTotal >= 0 ? "+" : "") + dTotal + " 较上录") : "首录") + '</span>' +
+      '<span class="fans-goal">距万人香火 ' + Math.max(0, 10000 - cur.total).toLocaleString("zh-CN") + '</span>' +
+    '</div>';
+    out += '<div class="fans-chips">';
+    FAN_PLATFORMS.forEach(([key, name]) => {
+      const dv = prev ? cur[key] - prev[key] : 0;
+      const c = dv > 0 ? "up" : (dv < 0 ? "downv" : "");
+      out += '<div class="fan-chip"><span class="fc-name">' + name + '</span>' +
+        '<span class="fc-d ' + c + '">' + (dv ? ((dv > 0 ? "+" : "") + dv) : "") + '</span>' +
+        '<span class="fc-val">' + cur[key] + '</span></div>';
+    });
+    out += '</div>';
+    out += '<svg id="fansSpark" viewBox="0 0 300 46" preserveAspectRatio="none"></svg>';
+    out += '<div class="fans-cap">全网信众走势 · ' + rows[0].date.slice(5) + ' 起 · 数据源每日自动同步</div>';
+    box.innerHTML = out;
+
+    // sparkline
+    const svg = document.getElementById("fansSpark");
+    const vals = rows.map(r => r.total);
+    const mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    const span = (mx - mn) || 1;
+    const px = i => rows.length === 1 ? 150 : 4 + (292 * i / (rows.length - 1));
+    const py = v => 40 - 32 * ((v - mn) / span);
+    let dPath = "";
+    rows.forEach((r, i) => { dPath += (i ? " L" : "M") + px(i).toFixed(1) + " " + py(r.total).toFixed(1); });
+    const area = dPath + " L" + px(rows.length - 1).toFixed(1) + " 46 L" + px(0).toFixed(1) + " 46 Z";
+    const ap = el("path", { d: area, fill: "rgba(154,116,32,0.12)", stroke: "none" });
+    const lp = el("path", { d: dPath, fill: "none", stroke: "var(--gold)", "stroke-width": "2", "stroke-linecap": "round" });
+    const dot = el("circle", { cx: px(rows.length - 1).toFixed(1), cy: py(cur.total).toFixed(1), r: "3", fill: "var(--cinnabar)" });
+    svg.appendChild(ap); svg.appendChild(lp); svg.appendChild(dot);
+  }
+
+  // ---------- render ----------
+  function render(opts) {
+    opts = opts || {};
+    const silent = !!opts.silent;
+    const D = DATA;
+    const netWorthSorted = D.netWorth;
+    const earnedSorted = D.earned;
+    const latestNW = netWorthSorted.length ? netWorthSorted[netWorthSorted.length - 1] : { value: 0, date: D.updated };
+    const latestEarned = earnedSorted.length ? earnedSorted[earnedSorted.length - 1] : { value: 0 };
+
+    document.getElementById("updatedDate").textContent = D.updated;
+    const realmName = D.realm || realmOf(latestNW.value);
+    document.getElementById("realmNameV").textContent = realmName;
+    const gapEl = document.getElementById("realmGap");
+    if (D.nextRealmGap !== null && D.nextRealmGap !== undefined) {
+      gapEl.textContent = "距下一境差 " + fmtMoney(D.nextRealmGap);
+    } else {
+      gapEl.textContent = "已臻此界之巅";
+    }
+    if (silent) {
+      document.getElementById("dantianCash").textContent = fmtMoney(latestNW.value);
+    } else {
+      animateNumber(document.getElementById("dantianCash"), lastDantianValue, latestNW.value, 900, fmtMoney);
+    }
+    updateEnsoArc(dantianBracket(latestNW.value));
+    renderRealmTicks(latestNW.value);
+    lastDantianValue = latestNW.value;
+    if (!silent) pulse(gapEl);
+
+    document.getElementById("streakNow").textContent = D.streak + " 天";
+    if (!silent) pulse(document.getElementById("streakNow"));
+
+    const earnedTarget = D.target.deadline.amount;
+    const earnedPct = Math.max(0, Math.min(100, (latestEarned.value / earnedTarget) * 100));
+    document.getElementById("earnedNow").innerHTML =
+      fmtMoney(latestEarned.value) + "<small> / " + fmtMoney(earnedTarget) + "</small>";
+    document.getElementById("earnedBar").style.width = earnedPct + "%";
+    if (!silent) pulse(document.getElementById("earnedNow"));
+
+    // 天劫倒计时
+    try {
+      const dd = Math.max(0, Math.ceil(
+        (new Date(D.target.deadline.date + "T00:00:00+08:00") - new Date(todayStr() + "T00:00:00+08:00")) / 86400000
+      ));
+      const badge = document.getElementById("doomBadge");
+      document.getElementById("doomDays").textContent = dd;
+      badge.classList.remove("lv1", "lv2", "lv3");
+      badge.classList.add(dd <= 7 ? "lv3" : (dd <= 30 ? "lv2" : "lv1"));
+      const dlLabel = badge.querySelector("small");
+      if (dlLabel) {
+        const md = D.target.deadline.date.slice(5).replace("-", "/").replace(/^0/, "").replace("/0", "/");
+        dlLabel.textContent = "天 · " + md;
+      }
+    } catch (e) { /* 时间解析失败不影响其余渲染 */ }
+
+    // 连击火候
+    const sBox = document.getElementById("streakBox");
+    if (sBox) {
+      sBox.classList.remove("f1", "f2", "f3");
+      sBox.classList.add(D.streak >= 14 ? "f3" : (D.streak >= 5 ? "f2" : "f1"));
+    }
+
+    renderQuests(D);
+    renderTianji(D);
+    renderFans(D);
+    renderChart(D);
+    renderDayStrip(D);
+    renderMoneyList(D);
+    renderLogList(D);
+  }
+
+  function renderMoneyList(D) {
+    const el = document.getElementById("moneyList");
+    el.innerHTML = "";
+    const sorted = [...D.moneyEvents].sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
+    if (!sorted.length) { el.innerHTML = '<div class="hist-empty">还没有记录</div>'; return; }
+    sorted.forEach(ev => {
+      const item = document.createElement("div");
+      item.className = "hist-item";
+      const cls = ev.amount >= 0 ? "pos" : "neg";
+      item.innerHTML =
+        '<div class="hist-row"><span class="hist-date">' + ev.date + '</span>' +
+        '<span class="hist-amount ' + cls + '">' + (ev.amount >= 0 ? "+" : "") + fmtMoney(ev.amount) + '</span>' +
+        (ev.kind === "earn" ? '<span class="hist-tag">真金道果</span>' : '') + '</div>' +
+        (ev.note ? '<div class="hist-note">' + escapeHtml(ev.note) + '</div>' : '') +
+        '<div class="hist-actions"><a data-id="' + ev.id + '" class="edit-money">改</a><a data-id="' + ev.id + '" class="del-money danger-link">删</a></div>';
+      el.appendChild(item);
+    });
+    el.querySelectorAll(".edit-money").forEach(a => a.addEventListener("click", () => openEditMoney(a.dataset.id)));
+    el.querySelectorAll(".del-money").forEach(a => a.addEventListener("click", () => delMoney(a.dataset.id)));
+  }
+
+  function renderLogList(D) {
+    const el = document.getElementById("logList");
+    el.innerHTML = "";
+    if (!D.logs.length) { el.innerHTML = '<div class="hist-empty">还没有记录</div>'; return; }
+    D.logs.forEach(l => {
+      const item = document.createElement("div");
+      item.className = "hist-item";
+      item.innerHTML =
+        '<div class="hist-row"><span class="hist-date">' + l.date + '</span>' +
+        '<span class="hist-tag dx">道行 +' + l.daoxing_points + '</span></div>' +
+        '<div class="hist-note">' + escapeHtml(l.text) + '</div>' +
+        '<div class="hist-actions"><a data-id="' + l.id + '" class="edit-log">改</a><a data-id="' + l.id + '" class="del-log danger-link">删</a></div>';
+      el.appendChild(item);
+    });
+    el.querySelectorAll(".edit-log").forEach(a => a.addEventListener("click", () => openEditLog(a.dataset.id)));
+    el.querySelectorAll(".del-log").forEach(a => a.addEventListener("click", () => delLog(a.dataset.id)));
+  }
+
+  // ---------- 每日修行录 strip ----------
+  function renderDayStrip(D) {
+    const el = document.getElementById("dayStrip");
+    el.innerHTML = "";
+    const cardByDate = {};
+    (D.dailyCards || []).forEach(c => { cardByDate[c.date] = c; });
+
+    const start = new Date(RANGE_START + "T00:00:00Z");
+    const end = new Date(RANGE_END + "T00:00:00Z");
+    const today = todayStr();
+    let todayPill = null;
+
+    for (let t = start.getTime(); t <= end.getTime(); t += 86400000) {
+      const dt = new Date(t);
+      const dateStr = dt.toISOString().slice(0, 10);
+      const hasCard = !!cardByDate[dateStr];
+      const pill = document.createElement("div");
+      pill.className = "day-pill" + (hasCard ? " has-card" : "") + (dateStr === today ? " is-today" : "");
+      pill.setAttribute("role", "button");
+      pill.setAttribute("tabindex", "0");
+      pill.setAttribute("aria-label", dateStr + (hasCard ? "，已有修行录" : "，暂无修行录"));
+      pill.innerHTML = '<div class="dot"></div><div class="dlabel">' + (dt.getUTCMonth() + 1) + "/" + dt.getUTCDate() + '</div>';
+      pill.addEventListener("click", () => openDayCard(dateStr, cardByDate[dateStr]));
+      pill.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openDayCard(dateStr, cardByDate[dateStr]);
+        }
+      });
+      el.appendChild(pill);
+      if (dateStr === today) todayPill = pill;
+    }
+    if (todayPill) {
+      requestAnimationFrame(() => {
+        el.scrollLeft = Math.max(0, todayPill.offsetLeft - el.clientWidth / 2 + todayPill.clientWidth / 2);
+      });
+    }
+  }
+
+  function openDayCard(date, card) {
+    const money = card ? (card.money_line || "") : "";
+    const growth = card ? (card.growth || "") : "";
+    const world = card ? (card.world || "") : "";
+    const progress = card ? (card.progress || "") : "";
+
+    modalBox.innerHTML =
+      '<h3><span class="seal seal-mini">录</span>每日修行录</h3>' +
+      '<div class="modal-sub">' + date + '</div>' +
+      (money
+        ? '<div class="card-money-line">' + escapeHtml(money) + '</div>'
+        : '<div class="card-money-line empty">灵石无记录</div>') +
+      section("今日修行", growth) +
+      section("天机灵讯", world) +
+      section("道途推进", progress) +
+      '<div class="modal-actions"><button class="btn secondary" id="dcCancel">关闭</button><button class="btn" id="dcEdit">编辑</button></div>' +
+      '<div id="dcEditArea" style="display:none;margin-top:12px;">' +
+        '<div class="field-row"><label>灵石一句话</label><textarea id="dcMoney">' + escapeHtml(money) + '</textarea></div>' +
+        '<div class="field-row"><label>今日修行</label><textarea id="dcGrowth">' + escapeHtml(growth) + '</textarea></div>' +
+        '<div class="field-row"><label>天机灵讯</label><textarea id="dcWorld">' + escapeHtml(world) + '</textarea></div>' +
+        '<div class="field-row"><label>道途推进</label><textarea id="dcProgress">' + escapeHtml(progress) + '</textarea></div>' +
+        '<div class="modal-actions">' +
+          '<button class="btn danger" id="dcDelete">删除本日</button>' +
+          '<button class="btn primary" id="dcSave">保存</button>' +
+        '</div>' +
+      '</div>';
+
+    function section(title, body) {
+      return '<div class="card-section"><div class="cs-title">【' + title + '】</div>' +
+        '<div class="cs-body' + (body ? "" : " empty") + '">' + (body ? escapeHtml(body) : "—") + '</div></div>';
+    }
+
+    modalOverlay.classList.add("show");
+    document.getElementById("dcCancel").addEventListener("click", closeModal);
+    document.getElementById("dcEdit").addEventListener("click", () => {
+      document.getElementById("dcEditArea").style.display = "block";
+    });
+    document.getElementById("dcSave").addEventListener("click", async () => {
+      await api("/api/daily-card", {
+        method: "POST",
+        body: JSON.stringify({
+          date: date,
+          money_line: document.getElementById("dcMoney").value,
+          growth: document.getElementById("dcGrowth").value,
+          world: document.getElementById("dcWorld").value,
+          progress: document.getElementById("dcProgress").value,
+        })
+      });
+      closeModal();
+      showToast("修行录已封存");
+      await loadSummaryAndShow();
+    });
+    document.getElementById("dcDelete").addEventListener("click", async () => {
+      if (!confirm("删除 " + date + " 的每日修行录？")) return;
+      await api("/api/daily-card/" + date, { method: "DELETE" });
+      closeModal();
+      showToast("本日记录已撤");
+      await loadSummaryAndShow();
+    });
+  }
+
+  // ---------- edit/delete ----------
+  const modalOverlay = document.getElementById("editModal");
+  const modalBox = document.getElementById("editModalBox");
+
+  function closeModal() { modalOverlay.classList.remove("show"); modalBox.innerHTML = ""; }
+  modalOverlay.addEventListener("click", e => { if (e.target === modalOverlay) closeModal(); });
+
+  function openEditMoney(id) {
+    const ev = DATA.moneyEvents.find(x => String(x.id) === String(id));
+    if (!ev) return;
+    modalBox.innerHTML =
+      '<h3><span class="seal seal-mini">账</span>改这笔灵石</h3>' +
+      '<div class="field-row"><label>日期</label><input type="date" id="emDate" value="' + ev.date + '"></div>' +
+      '<div class="field-row"><label>金额</label><input type="number" id="emAmount" value="' + ev.amount + '"></div>' +
+      '<div class="field-row"><label>备注</label><input type="text" id="emNote" value="' + escapeHtml(ev.note || "") + '"></div>' +
+      '<div class="checkbox-row"><input type="checkbox" id="emIsEarn" ' + (ev.kind === "earn" ? "checked" : "") + '> <label for="emIsEarn">真金道果（自赚）</label></div>' +
+      '<div class="modal-actions"><button class="btn secondary" id="emCancel">取消</button><button class="btn primary" id="emSave">保存</button></div>';
+    modalOverlay.classList.add("show");
+    document.getElementById("emCancel").addEventListener("click", closeModal);
+    document.getElementById("emSave").addEventListener("click", async () => {
+      const date = document.getElementById("emDate").value;
+      const amount = Number(document.getElementById("emAmount").value);
+      const note = document.getElementById("emNote").value;
+      const kind = document.getElementById("emIsEarn").checked ? "earn" : "asset";
+      await api("/api/money-event/" + id, { method: "PUT", body: JSON.stringify({ date, amount, note, kind }) });
+      closeModal();
+      showToast("已改");
+      await loadSummaryAndShow();
+    });
+  }
+
+  async function delMoney(id) {
+    if (!confirm("删除这笔记录？")) return;
+    await api("/api/money-event/" + id, { method: "DELETE" });
+    showToast("已删除");
+    await loadSummaryAndShow();
+  }
+
+  function openEditLog(id) {
+    const l = DATA.logs.find(x => String(x.id) === String(id));
+    if (!l) return;
+    modalBox.innerHTML =
+      '<h3><span class="seal seal-mini">志</span>改这笔道行</h3>' +
+      '<div class="field-row"><label>日期</label><input type="date" id="elDate" value="' + l.date + '"></div>' +
+      '<div class="field-row"><label>记事</label><input type="text" id="elText" value="' + escapeHtml(l.text) + '"></div>' +
+      '<div class="field-row"><label>道行分</label><input type="number" id="elPoints" value="' + l.daoxing_points + '"></div>' +
+      '<div class="modal-actions"><button class="btn secondary" id="elCancel">取消</button><button class="btn primary" id="elSave">保存</button></div>';
+    modalOverlay.classList.add("show");
+    document.getElementById("elCancel").addEventListener("click", closeModal);
+    document.getElementById("elSave").addEventListener("click", async () => {
+      const date = document.getElementById("elDate").value;
+      const text = document.getElementById("elText").value;
+      const daoxing_points = Number(document.getElementById("elPoints").value);
+      await api("/api/daily-log/" + id, { method: "PUT", body: JSON.stringify({ date, text, daoxing_points }) });
+      closeModal();
+      showToast("已改");
+      await loadSummaryAndShow();
+    });
+  }
+
+  async function delLog(id) {
+    if (!confirm("删除这条日志？")) return;
+    await api("/api/daily-log/" + id, { method: "DELETE" });
+    showToast("已删除");
+    await loadSummaryAndShow();
+  }
+
+  // ---------- chart ----------
+  function el(tag, attrs) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  const chartTooltip = document.getElementById("chartTooltip");
+  function showChartTooltip(x, y, dateStr, value, note) {
+    chartTooltip.innerHTML =
+      '<span class="tt-date">' + dateStr + '</span>' + fmtMoney(value) +
+      (note ? '<span class="tt-note">' + escapeHtml(note) + '</span>' : "");
+    const svg = document.getElementById("chart");
+    const rect = svg.getBoundingClientRect();
+    const scaleX = rect.width / 900;
+    const scaleY = rect.height / 400;
+    chartTooltip.style.left = (x * scaleX) + "px";
+    chartTooltip.style.top = (y * scaleY) + "px";
+    chartTooltip.classList.add("show");
+  }
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest || !e.target.closest(".chart-wrap")) {
+      chartTooltip.classList.remove("show");
+    }
+  });
+
+  function computeAxisFontSize(svg) {
+    const W = 900;
+    const containerWidth = Math.max(
+      (svg.parentElement && svg.parentElement.clientWidth) || 0,
+      svg.clientWidth || 0,
+      1
+    );
+    const cw = containerWidth > 0 ? containerWidth : W;
+    let basePx = 10 + Math.min(3, Math.max(0, (cw - 340) / 700 * 3));
+    basePx = Math.max(10, Math.min(13, basePx));
+    return basePx * (W / cw);
+  }
+
+  // ---------- 图表：一签一线，一眼看懂 ----------
+  let chartMode = "xiuwei";
+
+  const chartTabsHost = document.getElementById("chartTabs");
+  chartTabsHost.addEventListener("click", (e) => {
+    const btn = e.target.closest(".ct-tab");
+    if (!btn || btn.dataset.mode === chartMode) return;
+    chartMode = btn.dataset.mode;
+    chartTabsHost.querySelectorAll(".ct-tab").forEach(b => b.classList.toggle("active", b === btn));
+    chartTooltip.classList.remove("show");
+    if (DATA) renderChart(DATA);
+  });
+
+  const REALM_NAME_BY_AT = { 10000: "练气一", 15000: "练气二", 20000: "练气三", 100000: "筑基" };
+
+  function fmtK(v) {
+    if (Math.abs(v) >= 1000) {
+      const k = v / 1000;
+      return "¥" + (Number.isInteger(k) ? k : k.toFixed(1)) + "k";
+    }
+    return "¥" + Math.round(v);
+  }
+
+  function renderChart(D) {
+    const svg = document.getElementById("chart");
+    svg.innerHTML = "";
+    const W = 900, H = 400;
+    const axisFontSize = computeAxisFontSize(svg);
+    const M = { top: 44, right: 40, bottom: 46, left: 86 };
+    const plotW = W - M.left - M.right;
+    const plotH = H - M.top - M.bottom;
+    const dayMs = 86400000;
+    function toDate(s) { return new Date(s + "T00:00:00"); }
+
+    const C_GOLD = "#9a7420";
+    const C_INDIGO = "#375a6e";
+    const C_CINNABAR = "#b03a27";
+
+    // ---- 本签配置 ----
+    const noteById = {};
+    (D.moneyEvents || []).forEach(ev => { noteById[ev.id] = ev.note; });
+
+    const latestNW = D.netWorth.length ? D.netWorth[D.netWorth.length - 1].value : 0;
+    let cfg;
+    if (chartMode === "daoguo") {
+      cfg = {
+        color: C_INDIGO, gradId: "areaOne",
+        points: D.earned.map(d => ({ date: d.date, value: d.value, note: noteById[d.id] })),
+        refs: [
+          { at: D.target.pace.amount, label: D.target.pace.label, color: C_INDIGO },
+          { at: D.target.deadline.amount, label: "9/1 天劫 ¥20k", color: C_CINNABAR },
+        ],
+        sub: "自赚累计，只算亲手赚的（外力不抵扣）。红线 = 9/1 天劫验收 ¥20,000。",
+        fmt: fmtMoney, fmtAxis: fmtK,
+      };
+    } else if (chartMode === "daoxing") {
+      cfg = {
+        color: C_CINNABAR, gradId: "areaOne", bars: true,
+        points: D.daoxing.map(d => ({ date: d.date, value: d.cum, note: "当日 +" + d.day })),
+        refs: [],
+        sub: "道行 = 动作分累计，只涨不跌。灵石曲线会骗人，这条不会。",
+        fmt: v => Math.round(v) + " 分", fmtAxis: v => String(Math.round(v)),
+      };
+    } else {
+      const nextAt = [10000, 15000, 20000, 100000].find(t => t > latestNW);
+      cfg = {
+        color: C_GOLD, gradId: "areaOne",
+        points: D.netWorth.map(d => ({ date: d.date, value: d.value, note: d.note })),
+        refs: nextAt ? [{ at: nextAt, label: "下一境 " + REALM_NAME_BY_AT[nextAt] + " " + fmtK(nextAt), color: C_GOLD }] : [],
+        sub: "修为 = 落袋净资产。虚线 = 破境线，摸到就升。",
+        fmt: fmtMoney, fmtAxis: fmtK,
+      };
+    }
+    document.getElementById("chartSub").textContent = cfg.sub;
+
+    const defs = el("defs", {});
+    const grad = el("linearGradient", { id: "areaOne", x1: "0", y1: "0", x2: "0", y2: "1" });
+    grad.appendChild(el("stop", { offset: "0%", "stop-color": cfg.color, "stop-opacity": "0.18" }));
+    grad.appendChild(el("stop", { offset: "100%", "stop-color": cfg.color, "stop-opacity": "0" }));
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+
+    // ---- x 轴：整个赛季 7/17 → 9/1 ----
+    const allDates = [...cfg.points.map(p => p.date), RANGE_START, RANGE_END, D.updated].map(toDate);
+    const xStart = new Date(Math.min(...allDates));
+    const xEnd = new Date(Math.max(...allDates));
+    const xSpanDays = Math.max(1, Math.round((xEnd - xStart) / dayMs));
+    function xOf(dateStr) {
+      const days = Math.round((toDate(dateStr) - xStart) / dayMs);
+      return M.left + (days / xSpanDays) * plotW;
+    }
+
+    // ---- y 轴：单序列 + 参考线，同一把尺 ----
+    const vals = cfg.points.map(p => p.value);
+    const refVals = cfg.refs.map(r => r.at);
+    const rawMax = Math.max(...vals, ...refVals, 1);
+    const yMax = rawMax * 1.15;
+    const yMin = Math.min(0, ...vals);
+    function yOf(v) {
+      return M.top + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+    }
+
+    // ---- 网格：只留横线 ----
+    const gridSteps = 4;
+    for (let i = 0; i <= gridSteps; i++) {
+      const v = yMin + ((yMax - yMin) / gridSteps) * i;
+      const y = yOf(v);
+      svg.appendChild(el("line", { x1: M.left, x2: W - M.right, y1: y, y2: y, class: "grid-line" }));
+      const label = el("text", { x: M.left - 10, y: y + 4, class: "axis-label", "text-anchor": "end", style: "font-size:" + axisFontSize.toFixed(2) + "px;" });
+      label.textContent = cfg.fmtAxis(v);
+      svg.appendChild(label);
+    }
+
+    // ---- x 刻度：稀疏日期，无竖网格 ----
+    const tickStep = Math.max(1, Math.round(xSpanDays / 5));
+    for (let d = 0; d <= xSpanDays; d += tickStep) {
+      const dt = new Date(xStart.getTime() + d * dayMs);
+      const x = M.left + (d / xSpanDays) * plotW;
+      const label = el("text", { x: x, y: M.top + plotH + 28, class: "axis-label", "text-anchor": "middle", style: "font-size:" + axisFontSize.toFixed(2) + "px;" });
+      label.textContent = (dt.getMonth() + 1) + "/" + dt.getDate();
+      svg.appendChild(label);
+    }
+
+    // ---- 今日竖线 ----
+    const todayX = xOf(D.updated);
+    svg.appendChild(el("line", { x1: todayX, x2: todayX, y1: M.top - 4, y2: M.top + plotH, class: "today-line" }));
+    const todayLab = el("text", { x: todayX, y: M.top - 12, class: "axis-label", "text-anchor": "middle", style: "font-size:" + (axisFontSize * 0.92).toFixed(2) + "px;" });
+    todayLab.textContent = "今";
+    svg.appendChild(todayLab);
+
+    function measureLabelWidth(text, fontSize) {
+      let w = 0;
+      for (const ch of text) {
+        w += /[一-鿿·]/.test(ch) ? fontSize : fontSize * 0.56;
+      }
+      return w;
+    }
+
+    // ---- 参考线（虚线 + 右侧小签） ----
+    cfg.refs.forEach(ref => {
+      const ry = yOf(ref.at);
+      svg.appendChild(el("line", {
+        x1: M.left, x2: W - M.right, y1: ry, y2: ry,
+        stroke: ref.color, "stroke-width": 1.4, "stroke-dasharray": "7 5", opacity: 0.75
+      }));
+      const fontSize = axisFontSize;
+      const padX = 9;
+      const chipW = measureLabelWidth(ref.label, fontSize) + padX * 2;
+      const chipH = fontSize + 10;
+      const cx = W - M.right - chipW;
+      let chipY = ry - 8 - chipH;
+      if (chipY < M.top - 10) chipY = ry + 8;
+      svg.appendChild(el("rect", {
+        x: cx.toFixed(1), y: chipY.toFixed(1), width: chipW.toFixed(1), height: chipH.toFixed(1),
+        rx: 5, fill: "#f9f3e4", "fill-opacity": 0.92,
+        stroke: ref.color, "stroke-opacity": 0.55, "stroke-width": 1
+      }));
+      const lab = el("text", {
+        x: (cx + chipW / 2).toFixed(1), y: (chipY + chipH - 7).toFixed(1),
+        "text-anchor": "middle", fill: ref.color,
+        style: "font-size:" + fontSize + "px; font-family: var(--font-song);"
+      });
+      lab.textContent = ref.label;
+      svg.appendChild(lab);
+    });
+
+    // ---- 数据 ----
+    const pts = cfg.points.map(p => ({ x: xOf(p.date), y: yOf(p.value), date: p.date, value: p.value, note: p.note }));
+
+    if (cfg.bars) {
+      const barW = Math.max(6, Math.min(18, plotW / (xSpanDays + 1) * 0.7));
+      pts.forEach(p => {
+        if (p.value <= 0) return;
+        const bar = el("rect", {
+          x: (p.x - barW / 2).toFixed(1), y: p.y.toFixed(1),
+          width: barW.toFixed(1), height: (M.top + plotH - p.y).toFixed(1),
+          rx: 3, fill: cfg.color, opacity: 0.45, style: "cursor:pointer;"
+        });
+        bar.addEventListener("click", (e) => { e.stopPropagation(); showChartTooltip(p.x, p.y, p.date, p.value, p.note); });
+        svg.appendChild(bar);
+      });
+    } else {
+      if (pts.length >= 2) {
+        const baseline = M.top + plotH;
+        let dPath = "M" + pts[0].x.toFixed(1) + "," + baseline.toFixed(1);
+        pts.forEach(p => { dPath += " L" + p.x.toFixed(1) + "," + p.y.toFixed(1); });
+        dPath += " L" + pts[pts.length - 1].x.toFixed(1) + "," + baseline.toFixed(1) + " Z";
+        svg.appendChild(el("path", { d: dPath, fill: "url(#areaOne)", stroke: "none" }));
+      }
+      if (pts.length) {
+        const path = pts.map((p, i) => (i === 0 ? "M" : "L") + p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ");
+        svg.appendChild(el("path", {
+          d: path, fill: "none", stroke: cfg.color, "stroke-width": 3,
+          "stroke-linecap": "round", "stroke-linejoin": "round"
+        }));
+        pts.forEach(p => {
+          svg.appendChild(el("circle", { cx: p.x, cy: p.y, r: 3.2, fill: cfg.color }));
+          const hit = el("circle", { cx: p.x, cy: p.y, r: 13, fill: "transparent", style: "cursor:pointer;" });
+          hit.addEventListener("click", (e) => { e.stopPropagation(); showChartTooltip(p.x, p.y, p.date, p.value, p.note); });
+          svg.appendChild(hit);
+        });
+      }
+    }
+
+    // ---- 线尾当前值大签：不用点，一眼看到现在多少 ----
+    if (pts.length) {
+      const last = pts[pts.length - 1];
+      svg.appendChild(el("circle", { cx: last.x, cy: last.y, r: 6, fill: cfg.color, stroke: "#f9f3e4", "stroke-width": 2 }));
+      const valText = cfg.fmt(last.value);
+      const fs = axisFontSize * 1.25;
+      const chipW = measureLabelWidth(valText, fs) + 22;
+      const chipH = fs + 14;
+      let chipX = last.x + 12;
+      if (chipX + chipW > W - M.right) chipX = last.x - 12 - chipW;
+      let chipY = last.y - chipH / 2;
+      if (chipY < M.top - 8) chipY = M.top - 8;
+      if (chipY + chipH > M.top + plotH) chipY = M.top + plotH - chipH;
+      svg.appendChild(el("rect", {
+        x: chipX.toFixed(1), y: chipY.toFixed(1), width: chipW.toFixed(1), height: chipH.toFixed(1),
+        rx: chipH / 2, fill: cfg.color
+      }));
+      const vlab = el("text", {
+        x: (chipX + chipW / 2).toFixed(1), y: (chipY + chipH / 2 + fs * 0.36).toFixed(1),
+        "text-anchor": "middle", fill: "#f9f3e4", "font-weight": "700",
+        style: "font-size:" + fs.toFixed(2) + "px; font-family: var(--font-num);"
+      });
+      vlab.textContent = valText;
+      svg.appendChild(vlab);
+    }
+
+    // ---- 外框底线 ----
+    svg.appendChild(el("line", { x1: M.left, x2: W - M.right, y1: M.top + plotH, y2: M.top + plotH, class: "grid-line" }));
+  }
+
+  initGate();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+services:
+  xiuxian-panel:
+    build: .
+    image: xiuxian-panel:latest
+    container_name: xiuxian-panel
+    restart: unless-stopped
+    mem_limit: 128m
+    env_file:
+      - .env
+    ports:
+      - "8092:8092"
+    volumes:
+      - ./data:/data
